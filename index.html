@@ -1059,7 +1059,8 @@ function showStoryCard(qid,trigger){
     +(c.count?'<span>破案 '+c.count+' 次</span>':"")
     +(c.date?'<span>收集於 '+esc(c.date)+'</span>':"");
   var clues=q.clues.map(function(clue,i){
-    var label=q.hotspots&&q.hotspots[i]?q.hotspots[i][0]:"線索 "+(i+1);
+    var h=q.hotspots&&q.hotspots[i];
+    var label=(h&&(h.label||h[0]))||("線索 "+(i+1));
     return '<li><b>'+esc(label)+'</b>：'+esc(clue)+'</li>';
   }).join("");
   $("overlay-root").innerHTML='<div class="overlay" id="story-overlay" role="dialog" aria-modal="true" aria-label="'+esc(q.name)+'背景故事"><div class="sheet">'
