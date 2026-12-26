@@ -124,6 +124,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 .album-item .nm{font-size:13.5px;font-weight:700;padding:6px 4px 1px;line-height:1.4}
 .album-item .yr{font-size:12px;color:var(--muted);padding-bottom:7px}
 .album-item.locked img{filter:grayscale(1) brightness(.45) contrast(1.15);opacity:.75}
+.album-item.unlocked{cursor:pointer}
+.album-item.unlocked:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.story-card-img img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.story-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px;margin:8px 0}
+.story-clues{margin:8px 0;padding-left:22px;line-height:1.9;font-size:15.5px}
 .badge{display:inline-block;border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 12px;font-weight:700;font-size:13.5px}
 /* 彈窗 */
 .overlay{position:fixed;inset:0;background:rgba(35,20,5,.62);z-index:50;display:grid;place-items:end center;padding:12px}
@@ -230,7 +235,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
   <main id="view-album" class="hidden">
     <div class="card">
       <div class="row spread"><h2 style="margin:0">地標相簿</h2><button class="ghost" data-back>回首頁</button></div>
-      <p class="small muted">正式題、補考與加賽揭曉過的地標會收進相簿；練習不收錄。未收集的是剪影，集滿一區有徽章。</p>
+      <p class="small muted">正式題、補考與加賽揭曉過的地標會收進相簿，點已解鎖圖卡看背景故事；練習不收錄。未收集的是剪影，集滿一區有徽章。</p>
       <div id="album-body"></div>
     </div>
   </main>
@@ -885,8 +890,8 @@ $("btn-hint-region").addEventListener("click",function(){useHint("region");});
 /* 交卷 */
 function collectAlbum(qid,score,via){
   var cur=state.collected[qid];
-  if(!cur) state.collected[qid]={best:score||0,via:via,date:todayKey()};
-  else if((score||0)>cur.best) cur.best=score;
+  if(!cur) state.collected[qid]={best:score||0,via:via,date:todayKey(),count:1};
+  else { cur.count=(cur.count||1)+1; if((score||0)>cur.best) cur.best=score; }
 }
 $("btn-submit").addEventListener("click",function(){
   if(!S||S.submitted) return;
@@ -1024,7 +1029,7 @@ function renderAlbum(){
       +'<div class="album-grid">'
       +items.map(function(q){
           var c=state.collected[q.id];
-          if(c) return '<div class="album-item">'+sceneSVG(q)
+          if(c) return '<div class="album-item unlocked" role="button" tabindex="0" data-story="'+q.id+'" aria-label="看'+esc(q.name)+'的背景故事">'+sceneSVG(q)
             +'<div class="nm">'+esc(q.name)+'</div><div class="yr">'+q.year+" 年・最佳 "+c.best+" 分</div></div>";
           return '<div class="album-item locked">'+sceneSVG(q)
             +'<div class="nm">？？？</div><div class="yr">未收集・難度 '+esc(q.diff)+"</div></div>";
@@ -1032,12 +1037,52 @@ function renderAlbum(){
       +"</div>";
   });
   $("album-body").innerHTML=html;
+  $("album-body").querySelectorAll("[data-story]").forEach(function(el){
+    el.addEventListener("click",function(){showStoryCard(el.getAttribute("data-story"),el);});
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showStoryCard(el.getAttribute("data-story"),el); }
+    });
+  });
   $("album-body").querySelectorAll("[data-region-jump]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=document.getElementById("album-region-"+b.getAttribute("data-region-jump"));
       if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
+}
+
+function showStoryCard(qid,trigger){
+  var q=QBY[qid], c=state.collected[qid];
+  if(!q||!c) return;
+  var regionName={"北":"北部","中":"中部","南":"南部","東":"東部"}[q.region]||q.region;
+  var meta='<span>'+esc(regionName)+'</span><span>最佳 '+(c.best||0)+' 分</span>'
+    +(c.count?'<span>破案 '+c.count+' 次</span>':"")
+    +(c.date?'<span>收集於 '+esc(c.date)+'</span>':"");
+  var clues=q.clues.map(function(clue,i){
+    var label=q.hotspots&&q.hotspots[i]?q.hotspots[i][0]:"線索 "+(i+1);
+    return '<li><b>'+esc(label)+'</b>：'+esc(clue)+'</li>';
+  }).join("");
+  $("overlay-root").innerHTML='<div class="overlay" id="story-overlay" role="dialog" aria-modal="true" aria-label="'+esc(q.name)+'背景故事"><div class="sheet">'
+    +'<div class="story-card-img">'+sceneSVG(q)+'</div>'
+    +'<div class="caption">依年代重繪的場景插圖・原創重繪、非歷史照片</div>'
+    +'<h2 style="margin:12px 0 2px">'+esc(q.name)+'・'+q.year+' 年</h2>'
+    +'<div class="story-meta">'+meta+'</div>'
+    +'<p class="story" style="margin:8px 0">'+esc(q.story)+'</p>'
+    +'<h3 style="margin:16px 0 4px;font-size:16px">線索解析</h3>'
+    +'<ul class="story-clues">'+clues+'</ul>'
+    +'<p class="small muted">來源：<a href="'+esc(q.srcUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(q.srcLabel)+'</a></p>'
+    +'<button class="primary big" id="story-close" style="margin-top:10px">關閉，回相簿</button>'
+    +'</div></div>';
+  function close(){
+    $("overlay-root").innerHTML="";
+    document.removeEventListener("keydown",onKey);
+    if(trigger&&trigger.focus) trigger.focus();
+  }
+  function onKey(e){ if(e.key==="Escape") close(); }
+  document.addEventListener("keydown",onKey);
+  $("story-close").addEventListener("click",close);
+  $("story-overlay").addEventListener("click",function(e){ if(e.target===this) close(); });
+  $("story-close").focus();
 }
 
 /* ===== 補考清單 ===== */
