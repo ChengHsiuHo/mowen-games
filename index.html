@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>時光留痕——老場景偵探</title>
-<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：點小放大鏡找線索、猜地點、猜年份。無註冊、無追蹤，紀錄只存在你的裝置。">
+<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：按住小放大鏡找線索、猜地點、猜年份。無註冊、無追蹤，紀錄只存在你的裝置。">
 <meta property="og:title" content="時光留痕——老場景偵探">
-<meta property="og:description" content="點小放大鏡找線索，猜地點、猜年份。每日一題。">
+<meta property="og:description" content="按住小放大鏡找線索，猜地點、猜年份。每日一題。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta name="theme-color" content="#7a1f1f">
@@ -73,11 +73,11 @@ footer button{min-height:40px;padding:7px 12px;font-size:13.5px;margin:2px}
 .lens-inner{position:absolute;left:0;top:0}
 .lens-inner img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 45%)}
-.lens-icon{position:absolute;z-index:6;right:10px;bottom:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
+.lens-icon{position:absolute;z-index:6;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
   background:rgba(253,243,223,.88);border:1px solid rgba(109,76,34,.55);font-size:21px;line-height:1;box-shadow:0 2px 8px rgba(40,20,0,.25);
   touch-action:none;cursor:grab}
 .lens-icon:active{cursor:grabbing}
-.lens-icon.on{background:var(--gold);color:#fff}
+.lens-icon.on{opacity:0;pointer-events:none}
 .hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;width:34px;height:34px;border-radius:50%;
   display:grid;place-items:center;font-size:17px;font-weight:700}
 .hotspot.glow{border:3px solid var(--gold);background:rgba(255,214,120,.55);animation:pulse .7s infinite alternate}
@@ -145,7 +145,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"></div>
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
-      <p class="story" style="margin:12px 0 4px">每天一張老場景：點小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
+      <p class="story" style="margin:12px 0 4px">每天一張老場景：按住小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
       <p class="small muted" style="margin:4px 0 0">無註冊、無追蹤，紀錄只存在這台裝置。</p>
       <div id="home-notices"></div>
       <div id="home-cta" style="margin-top:14px"></div>
@@ -169,7 +169,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <h2>怎麼玩</h2>
       <p class="small" style="margin:0">
-        ① 點右下小放大鏡開鏡片，拖畫面找線索，再點關閉（每條 +30）。<br>
+        ① 按住小放大鏡拖鏡片找線索，放開收起（每條 +30）。<br>
         ② 猜地點（400 分）、猜年份（最高 600 分），滿分 1090。<br>
         ③ 提示每天 3 次，只給方向、扣分。<br>
         ④ 猜錯隔天補考；接近完美解鎖加賽。<br>
@@ -191,7 +191,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
         <button class="ghost" id="btn-quit" style="min-height:40px;padding:6px 12px">離開</button>
       </div>
       <div class="scene-wrap" id="scene-wrap"></div>
-      <div class="caption">依年代重繪的場景插圖・點小放大鏡圖示，拖鏡片找發亮的熱點</div>
+      <div class="caption">依年代重繪的場景插圖・按住小放大鏡圖示拖鏡片，找發亮的熱點</div>
       <div class="clue-grid" id="clue-grid"></div>
       <div class="btn-grid">
         <button id="btn-hint-year">年代方向提示<br><span class="small muted">−80 分・每題一次</span></button>
@@ -728,28 +728,28 @@ function updateYear(y){
 $("year-range").addEventListener("input",function(e){ if(S) updateYear(e.target.value); });
 $("btn-quit").addEventListener("click",function(){ S=null; show("home"); });
 
-/* 放大鏡：按住拖桿拖、2倍放大、不動1.4秒消失、熱點靠近發亮、停留/放開收集 */
+/* 放大鏡：按住小圖示拖鏡片、拖時小圖示消失、放開收起圖示回來；小圖示初始與中央鏡片相鄰錯開最小距離 */
 function initLens(){
   var wrap=$("scene-wrap"), lens=$("lens"), inner=$("lens-inner"), handle=$("lens-handle");
-  var cx=null, cy=null, dragging=false, idleTimer=null, dwellTimer=null, dwellIdx=-1, nearIdx=-1;
-  function placeHandle(){
+  var cx=null, cy=null, dragging=false, dwellTimer=null, dwellIdx=-1, nearIdx=-1;
+  var startX=0,startY=0,startCx=0,startCy=0;
+  function home(){
     var rect=wrap.getBoundingClientRect();
-    if(cx===null){ cx=rect.width/2; cy=rect.height/2; }
+    cx=rect.width/2; cy=rect.height/2;
+    var lensR=lens.offsetWidth/2, iconR=handle.offsetWidth/2, gap=4;
+    var ix=cx+lensR+gap, iy=cy-iconR;
+    ix=Math.min(ix,rect.width-handle.offsetWidth-2);
+    handle.style.left=ix+"px"; handle.style.top=iy+"px";
   }
   function render(){
     var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
     lens.style.left=(cx-lensR)+"px"; lens.style.top=(cy-lensR)+"px";
     inner.style.width=(rect.width*2)+"px";
     inner.style.transform="translate("+(-(cx*2-lensR))+"px,"+(-(cy*2-lensR))+"px)";
-    placeHandle(); checkNear(rect);
+    checkNear(rect);
   }
-  function showLens(){
-    lens.classList.add("on"); handle.classList.add("on");
-    clearTimeout(idleTimer);
-  }
-  function hideLens(){
-    lens.classList.remove("on"); handle.classList.remove("on"); clearGlow();
-  }
+  function showLens(){ lens.classList.add("on"); handle.classList.add("on"); }
+  function hideLens(){ lens.classList.remove("on"); handle.classList.remove("on"); clearGlow(); home(); }
   function clearGlow(){
     S.q.hotspots.forEach(function(h,i){ var m=$("hot-"+i); if(m&&!S.clues[i]){m.className="hotspot";m.textContent="";} });
     nearIdx=-1; dwellIdx=-1; clearTimeout(dwellTimer);
@@ -771,42 +771,40 @@ function initLens(){
       }
     }
   }
-  function moveTo(clientX,clientY){
-    var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
-    cx=Math.max(10,Math.min(rect.width-10,clientX-rect.left));
-    cy=Math.max(10,Math.min(rect.height-10,clientY-rect.top));
-    render(); showLens();
-  }
-  var lensOn=false;
-  handle.addEventListener("click",function(e){
+  handle.addEventListener("pointerdown",function(e){
     e.preventDefault(); e.stopPropagation();
-    lensOn=!lensOn;
-    if(lensOn){ var rect=wrap.getBoundingClientRect(); if(cx===null){cx=rect.width/2;cy=rect.height/2;} render(); showLens(); }
-    else hideLens();
+    home(); dragging=true; startX=e.clientX; startY=e.clientY; startCx=cx; startCy=cy;
+    handle.setPointerCapture(e.pointerId);
+    render(); showLens();
   });
-  wrap.addEventListener("pointerdown",function(e){
-    if(!lensOn||e.target===handle) return;
-    dragging=true; wrap.setPointerCapture(e.pointerId); moveTo(e.clientX,e.clientY); e.preventDefault();
+  handle.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var rect=wrap.getBoundingClientRect();
+    cx=Math.max(10,Math.min(rect.width-10,startCx+(e.clientX-startX)));
+    cy=Math.max(10,Math.min(rect.height-10,startCy+(e.clientY-startY)));
+    render();
   });
-  wrap.addEventListener("pointermove",function(e){ if(dragging&&lensOn) moveTo(e.clientX,e.clientY); });
   function release(){
     if(!dragging) return; dragging=false;
     if(nearIdx>=0) collectClue(nearIdx);
+    hideLens();
   }
-  wrap.addEventListener("pointerup",release);
-  wrap.addEventListener("pointercancel",release);
+  handle.addEventListener("pointerup",release);
+  handle.addEventListener("pointercancel",release);
+  handle.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); });
   handle.addEventListener("keydown",function(e){
     var rect=wrap.getBoundingClientRect(), step=18;
-    if(cx===null){cx=rect.width/2;cy=rect.height/2;}
+    if(cx===null) home();
     if(e.key==="ArrowLeft")cx-=step; else if(e.key==="ArrowRight")cx+=step;
     else if(e.key==="ArrowUp")cy-=step; else if(e.key==="ArrowDown")cy+=step;
     else if(e.key==="Enter"||e.key===" "){ if(nearIdx>=0)collectClue(nearIdx); e.preventDefault(); return; }
     else return;
     cx=Math.max(10,Math.min(rect.width-10,cx)); cy=Math.max(10,Math.min(rect.height-10,cy));
-    render(); showLens(); e.preventDefault();
+    render(); lens.classList.add("on"); e.preventDefault();
   });
-  window.addEventListener("resize",function(){ if(document.body.contains(wrap)&&cx!==null) render(); });
-  requestAnimationFrame(placeHandle);
+  handle.addEventListener("blur",function(){ if(!dragging) hideLens(); });
+  window.addEventListener("resize",function(){ if(document.body.contains(wrap)&&!dragging) home(); });
+  requestAnimationFrame(home);
 }
 
 /* 提示 */
@@ -1055,7 +1053,7 @@ function bindReset(){
 
 /* ===== 三步引導 ===== */
 var ONBOARD=[
- ["第一步・找線索","點右下小放大鏡開鏡片，拖畫面找發亮熱點，收集線索 +30。"],
+ ["第一步・找線索","按住小放大鏡拖鏡片找發亮熱點，收集線索 +30。"],
  ["第二步・猜地點與年份","猜地點 400 分、猜年份最高 600 分，滿分 1090。提示每天 3 次。"],
  ["第三步・補考與加賽","猜錯隔天補考，接近完美加賽。練習不限次數、不給答案。"]
 ];
