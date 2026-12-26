@@ -65,7 +65,8 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px;lin
 footer button{min-height:40px;padding:7px 12px;font-size:13.5px;margin:2px}
 /* 遊戲 */
 .mode-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.scene-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8d5ae;touch-action:none;user-select:none;-webkit-user-select:none}
+.scene-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8d5ae;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scene-wrap img,.lens-icon{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .scene-wrap>img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .lens{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;border:4px solid #6d4c22;outline:2px solid rgba(253,243,223,.8);
   overflow:hidden;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:0 10px 26px rgba(40,20,0,.45);z-index:5;background:#e8d5ae}
@@ -215,7 +216,6 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <h2>這是哪一年？</h2>
       <div class="year-big" id="year-big">1960</div>
-      <div class="temp" id="year-temp"></div>
       <input type="range" id="year-range" min="1900" max="2020" step="1" value="1960" aria-label="猜年份">
       <div class="range-lab"><span>1900</span><span>1960</span><span>2020</span></div>
     </div>
@@ -295,13 +295,6 @@ function scoreCalc(o){
           perfect:perfect, final: total + (perfect?100:0)};
 }
 function isNearPerfect(o){ return !!(o.locationCorrect && Math.abs(o.guessYear-o.answerYear)<=3 && (o.clues||0)>=2); }
-function tempLabel(diff){
-  if(diff<=3) return "燙手——直覺說非常接近";
-  if(diff<=10) return "溫熱——方向感不錯";
-  if(diff<=20) return "微溫——還差一段路";
-  if(diff<=40) return "微涼——年代感偏了";
-  return "冰冷——離那個年代很遠";
-}
 function ratingOf(score, locationCorrect){
   if(!locationCorrect) return "待補考";
   if(score>=1090) return "神探";
@@ -658,13 +651,13 @@ $("btn-album").addEventListener("click",function(){show("album");});
 $("btn-makeup").addEventListener("click",function(){show("makeup");});
 $("btn-records").addEventListener("click",function(){show("records");});
 
+document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".scene-wrap"))e.preventDefault();});
 /* ===== 遊戲 ===== */
 var S=null; /* session */
 var cluePopTimer=null;
 var MODE_LABEL={daily:"每日正式題",practice:"練習模式",makeup:"補考",bonus:"加賽連鎖"};
 function startPractice(){
-  var q=Q[Math.floor(Math.random()*Q.length)];
-  startGame("practice",q.id);
+  startGame("practice","sanxia"); /* 練習固定同一張圖 */
 }
 function startMakeup(){
   refreshDailyPools();
@@ -707,6 +700,8 @@ function buildScene(){
     +'<div class="lens" id="lens"><div class="lens-inner" id="lens-inner">'+sceneSVG(q)+"</div></div>"
     +'<div class="clue-pop" id="clue-pop" role="status" aria-live="polite"></div>'
     +'<button type="button" class="lens-icon" id="lens-handle" aria-label="放大鏡：點住出現鏡片並拖動找線索，放開收起；或用方向鍵移動、Enter 收集線索">🔍</button>';
+  wrap.oncontextmenu=function(e){e.preventDefault();};
+  wrap.querySelectorAll("img").forEach(function(im){im.draggable=false;im.addEventListener("dragstart",function(e){e.preventDefault();});});
   initLens();
 }
 /* 平時不顯示未收集的線索佔位；找到哪條才跳出哪條，統計只短暫跳出 */
@@ -745,12 +740,11 @@ function buildOptions(){
 }
 function updateYear(y){
   S.year=+y; $("year-big").textContent=y;
-  $("year-temp").textContent="直覺溫度："+tempLabel(Math.abs(S.year-S.q.year));
 }
 $("year-range").addEventListener("input",function(e){ if(S) updateYear(e.target.value); });
 $("btn-quit").addEventListener("click",function(){ S=null; show("home"); });
 
-/* 放大鏡：按住小圖示拖鏡片、拖時小圖示消失、放開收起圖示回來；小圖示初始與中央鏡片相鄰錯開最小距離 */
+/* 放大鏡：按住小圖示拖鏡片、拖時小圖示消失、放開收起圖示回來；小圖示初始在中央鏡片正下方錯開最小距離 */
 function initLens(){
   var wrap=$("scene-wrap"), lens=$("lens"), inner=$("lens-inner"), handle=$("lens-handle");
   var cx=null, cy=null, dragging=false, dwellTimer=null, dwellIdx=-1, nearIdx=-1;
@@ -759,8 +753,8 @@ function initLens(){
     var rect=wrap.getBoundingClientRect();
     cx=rect.width/2; cy=rect.height/2;
     var lensR=lens.offsetWidth/2, iconR=handle.offsetWidth/2, gap=4;
-    var ix=cx+lensR+gap, iy=cy-iconR;
-    ix=Math.min(ix,rect.width-handle.offsetWidth-2);
+    var ix=cx-iconR, iy=cy+lensR+gap;
+    ix=Math.max(2,Math.min(ix,rect.width-handle.offsetWidth-2)); iy=Math.min(iy,rect.height-handle.offsetHeight-2);
     handle.style.left=ix+"px"; handle.style.top=iy+"px";
   }
   function render(){
@@ -984,11 +978,15 @@ function renderResult(R){
 
 /* ===== 相簿 ===== */
 function renderAlbum(){
-  var html="";
+  var html='<div class="btn-grid" style="grid-template-columns:repeat(4,1fr)">'+REGIONS.map(function(rg){
+    var items0=Q.filter(function(q){return q.region===rg[0];});
+    var got0=items0.filter(function(q){return state.collected[q.id];}).length;
+    return '<button type="button" data-region-jump="'+rg[0]+'">'+rg[1]+'神探<br><span class="small muted">'+got0+" / "+rg[2]+"</span></button>";
+  }).join("")+"</div>";
   REGIONS.forEach(function(rg){
     var items=Q.filter(function(q){return q.region===rg[0];});
     var got=items.filter(function(q){return state.collected[q.id];}).length;
-    html+='<h3 style="margin:18px 0 8px">'+rg[1]+"（"+got+" / "+rg[2]+"）"
+    html+='<h3 id="album-region-'+rg[0]+'" style="margin:18px 0 8px;scroll-margin-top:12px">'+rg[1]+"（"+got+" / "+rg[2]+"）"
       +(got===rg[2]?' <span class="badge">'+rg[1]+"集滿徽章</span>":"")+"</h3>"
       +'<div class="album-grid">'
       +items.map(function(q){
@@ -1001,6 +999,12 @@ function renderAlbum(){
       +"</div>";
   });
   $("album-body").innerHTML=html;
+  $("album-body").querySelectorAll("[data-region-jump]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=document.getElementById("album-region-"+b.getAttribute("data-region-jump"));
+      if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
 }
 
 /* ===== 補考清單 ===== */
