@@ -271,7 +271,6 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
 
 <div id="overlay-root"></div>
 <div id="toast-root"></div>
-<script src="images.js"></script>
 <script>
 "use strict";
 /*PURE-BEGIN*/
@@ -540,9 +539,32 @@ var QBY={}; Q.forEach(function(q){QBY[q.id]=q;});
 var REGIONS=[["北","北部",17],["中","中部",6],["南","南部",9],["東","東部",4]];
 
 /* ===== 水彩泛黃場景插圖（原創重繪，images/<id>.jpg） ===== */
+window.SCENE_IMAGES=window.SCENE_IMAGES||{};
+var _imgLoading={};
+function loadScene(id,cb){
+  if(window.SCENE_IMAGES[id]){cb(window.SCENE_IMAGES[id]);return;}
+  if(_imgLoading[id]){_imgLoading[id].push(cb);return;}
+  _imgLoading[id]=[cb];
+  var tries=0;
+  (function attempt(){
+    var sc=document.createElement("script");
+    sc.src="img/"+id+".js?v=2"+(tries?"&r="+tries:"");
+    sc.onload=function(){var cbs=_imgLoading[id]||[];delete _imgLoading[id];cbs.forEach(function(f){f(window.SCENE_IMAGES[id]||"");});};
+    sc.onerror=function(){sc.remove();if(++tries<3)setTimeout(attempt,600*tries);else{var cbs=_imgLoading[id]||[];delete _imgLoading[id];cbs.forEach(function(f){f("");});}};
+    document.head.appendChild(sc);
+  })();
+}
+function hydrateScenes(root){
+  (root||document).querySelectorAll("img[data-scene]:not([data-done])").forEach(function(im){
+    im.setAttribute("data-done","1");
+    loadScene(im.getAttribute("data-scene"),function(src){if(src)im.src=src;});
+  });
+}
+new MutationObserver(function(){hydrateScenes(document);}).observe(document.documentElement,{childList:true,subtree:true});
 function sceneSVG(q){
   var id=q?q.id:"hero", alt=q?q.alt:"示意場景";
-  return '<img src="'+(window.SCENE_IMAGES&&window.SCENE_IMAGES[id]||('images/'+id+'.jpg'))+'" alt="'+alt+'" loading="lazy" draggable="false">';
+  var src=window.SCENE_IMAGES[id]||"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  return '<img data-scene="'+id+'" src="'+src+'" alt="'+alt+'" draggable="false">';
 }
 /* ===== 狀態 ===== */
 var LS_KEY="shiguang-liuhen-guest-v1", LS_ONBOARD="shiguang-liuhen-onboarded-v1", LS_THEME="shiguang-liuhen-theme-v1";
