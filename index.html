@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>時光留痕——老場景偵探</title>
-<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：點小放大鏡找線索、猜地點、猜年份，36 題台灣地標，每週一新增 7 題。無註冊、無追蹤，紀錄只存在你的裝置。">
+<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：點小放大鏡找線索、猜地點、猜年份。無註冊、無追蹤，紀錄只存在你的裝置。">
 <meta property="og:title" content="時光留痕——老場景偵探">
-<meta property="og:description" content="點小放大鏡找線索，猜地點、猜年份。36 題台灣地標，每日一題，每週一新增 7 題。">
+<meta property="og:description" content="點小放大鏡找線索，猜地點、猜年份。每日一題。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta name="theme-color" content="#7a1f1f">
@@ -73,7 +73,7 @@ footer button{min-height:40px;padding:7px 12px;font-size:13.5px;margin:2px}
 .lens-inner{position:absolute;left:0;top:0}
 .lens-inner img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 45%)}
-.lens-icon{position:absolute;z-index:6;right:10px;bottom:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
+.lens-icon{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
   background:rgba(253,243,223,.88);border:1px solid rgba(109,76,34,.55);font-size:21px;line-height:1;box-shadow:0 2px 8px rgba(40,20,0,.25);
   touch-action:none;cursor:grab}
 .lens-icon:active{cursor:grabbing}
@@ -146,11 +146,11 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
       <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"></div>
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
       <p class="story" style="margin:12px 0 4px">每天一張老場景：點小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
-      <p class="small muted" style="margin:4px 0 0">題庫 <b>36 題</b>台灣地標，每週一新增 <b>7 題</b>。無註冊、無追蹤，紀錄只存在這台裝置。</p>
+      <p class="small muted" style="margin:4px 0 0">無註冊、無追蹤，紀錄只存在這台裝置。</p>
       <div id="home-notices"></div>
       <div id="home-cta" style="margin-top:14px"></div>
       <div class="btn-grid">
-        <button id="btn-practice">練習模式<br><span class="small muted">只給一題・不進相簿</span></button>
+        <button id="btn-practice">練習模式<br><span class="small muted">不限次數・不給答案</span></button>
         <button id="btn-album">地標相簿<br><span class="small muted" id="album-count">已收集 0 / 36</span></button>
         <button id="btn-makeup">補考清單<br><span class="small muted" id="makeup-count">目前沒有待補考</span></button>
         <button id="btn-records">紀錄碼<br><span class="small muted">匯出・匯入・重置</span></button>
@@ -169,11 +169,11 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <h2>怎麼玩</h2>
       <p class="small" style="margin:0">
-        ① 點場景右下角的<b>小放大鏡圖示</b>，鏡片出現、小圖示隱藏；拖著鏡片找線索，鏡面 2 倍放大，熱點靠近會發亮，停留或放開就收集線索（每條 +30），放開後鏡片收起、小圖示回來。<br>
-        ② 四選一猜地點（400 分），滑桿猜年份（最高 600 分，越接近越高），滿分 1090。<br>
-        ③ 提示每天 3 次：年代方向 −80、地區方向 −120，每題各一次；加賽再補 1 次。<br>
-        ④ 地點對、年份差 ≤3、線索 ≥2＝接近完美，解鎖加賽連鎖。地點猜錯不揭曉，隔天補考，答對補一半分數。<br>
-        ⑤ 正式局拿到滿分 1090，再加 100 分並蓋「神探」印章。
+        ① 點中央小放大鏡，拖鏡片找線索（每條 +30）。<br>
+        ② 猜地點（400 分）、猜年份（最高 600 分），滿分 1090。<br>
+        ③ 提示每天 3 次，只給方向、扣分。<br>
+        ④ 猜錯隔天補考；接近完美解鎖加賽。<br>
+        ⑤ 練習不限次數，不給答案。
       </p>
       <div class="row" style="margin-top:12px">
         <button class="ghost" id="btn-rewatch">重看三步引導</button>
@@ -254,7 +254,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
   </main>
 
   <footer>
-    《時光留痕——老場景偵探》公開版・題庫 36 題，每週一新增 7 題<br>
+    《時光留痕——老場景偵探》公開版<br>
     場景皆為依年代重繪的原創插圖，非歷史照片；故事與年份以揭曉頁來源為準。<br>
     無註冊・無追蹤・紀錄只存在你的裝置
   </footer>
@@ -621,9 +621,9 @@ function renderHome(){
       +(rec.status==="pending"?"，地點猜錯——已排入明日補考，答案還沒揭曉。":"，得分 <b>"+rec.score+"</b> 分。")
       +'明天同一時間換新題，全世界同一題。</div>';
     if(canMakeup) cta+='<button class="primary big" id="cta-makeup">開始補考（今日可考 '+(MAKEUP_PER_DAY-state.makeupDone.count)+' 題）</button>';
-    else cta+= state.practiceDone ? '' : '<button class="primary big" id="cta-practice">練習一題</button>';
+    else cta+='<button class="primary big" id="cta-practice">練習模式（不限次數）</button>';
   }else if(!state.practiceDone && !state.formalPlayed && collectedCount()===0){
-    cta+='<div class="notice" style="margin-top:0">新手先練習：先玩一局練習熟悉放大鏡，今日正式題就解鎖。練習只給一題、不進相簿。</div>'
+    cta+='<div class="notice" style="margin-top:0">新手先練習：先玩一局練習熟悉放大鏡，今日正式題就解鎖。練習不限次數、不給答案、不進相簿。</div>'
       +'<button class="primary big" id="cta-practice">先練習一局</button>'
       +'<button class="big" disabled style="width:100%;margin-top:10px">今日正式題（練習後解鎖）</button>';
   }else{
@@ -653,7 +653,6 @@ $("btn-records").addEventListener("click",function(){show("records");});
 var S=null; /* session */
 var MODE_LABEL={daily:"每日正式題",practice:"練習模式",makeup:"補考",bonus:"加賽連鎖"};
 function startPractice(){
-  if(state.practiceDone){ toast("練習只給一題，已經練過了"); return; }
   var q=Q[Math.floor(Math.random()*Q.length)];
   startGame("practice",q.id);
 }
@@ -678,7 +677,7 @@ function startGame(mode,qid,chain){
   $("hint-msg").innerHTML="";
   $("btn-hint-year").disabled=false; $("btn-hint-region").disabled=false;
   $("submit-note").textContent =
-    mode==="practice" ? "練習局：揭曉看故事，不進相簿、不影響紀錄。" :
+    mode==="practice" ? "練習局：不限次數，不給答案、不進相簿、不影響紀錄。" :
     mode==="makeup" ? "補考局：答對補一半分數；再錯就揭曉結案。" :
     mode==="bonus" ? "加賽局：接近完美可繼續連鎖；地點猜錯排入明日補考。" :
     "正式局：地點猜錯不揭曉，隔天補考。交卷前可以離開，不算完成。";
@@ -775,7 +774,7 @@ function initLens(){
   function moveTo(clientX,clientY){
     var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
     cx=Math.max(10,Math.min(rect.width-10,clientX-rect.left));
-    cy=Math.max(10,Math.min(rect.height-10,clientY-rect.top-(lensR*0.55)));
+    cy=Math.max(10,Math.min(rect.height-10,clientY-rect.top));
     render(); showLens();
   }
   handle.addEventListener("pointerdown",function(e){
@@ -849,7 +848,7 @@ $("btn-submit").addEventListener("click",function(){
   var finalScore=null, revealed=false, pending=false, autoNotes=[];
 
   if(S.mode==="practice"){
-    revealed=true; finalScore=sc.total; state.practiceDone=true;
+    revealed=false; finalScore=null; state.practiceDone=true;
   }else{
     state.formalPlayed=true;
     if(S.mode==="makeup"){
@@ -896,7 +895,10 @@ function renderResult(R){
   var q=R.q, rating=ratingOf(R.finalScore||0,R.correct);
   var canBonus = R.revealed && R.near && (R.mode==="daily"||R.mode==="bonus");
   var head, body="";
-  if(R.pending){
+  if(R.mode==="practice"){
+    head='<div style="text-align:center"><span class="stamp">練習完成</span>'
+      +'<p class="story">練習不給答案，也不進相簿。<br>線索收集 '+R.clueCount+' / 3 條，正式題才揭曉故事。</p></div>';
+  }else if(R.pending){
     head='<div style="text-align:center"><span class="stamp">待補考</span>'
       +'<p class="story">地點猜錯了——先不揭曉答案、故事與分數。<br>這題已排入<b>明日補考</b>，答對補一半分數，再錯就揭曉結案。</p></div>';
   }else{
@@ -924,11 +926,14 @@ function renderResult(R){
       +'<p class="small muted">圖說：依年代重繪的場景插圖，為原創重繪、非歷史照片，細節可能與史實有出入；年份與故事以來源為準。<br>'
       +'來源：<a href="'+esc(q.srcUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(q.srcLabel)+"</a></p>";
   }
-  var share = R.pending
-    ? "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n地點猜錯，答案未揭曉，已排入明日補考。\n線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n36 題台灣地標，每日一題，你也來猜。"
-    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n36 題台灣地標，每日一題，你也來猜。";
+  var share = R.mode==="practice"
+    ? "《時光留痕——老場景偵探》練習模式\n不限次數、不給答案，線索 "+R.clueCount+"/3。\n每日一題，你也來猜。"
+    : R.pending
+    ? "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n地點猜錯，答案未揭曉，已排入明日補考。\n線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n每日一題，你也來猜。"
+    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n每日一題，你也來猜。";
   body+='<div style="margin-top:16px;display:grid;gap:10px">'
     +(canBonus?'<button class="primary big" id="btn-bonus">接近完美！進入加賽連鎖（提示 +1）</button>':"")
+    +(R.mode==="practice"?'<button class="primary big" id="btn-practice-again">再練一題</button>':"")
     +'<button id="btn-share">複製成果卡文字</button>'
     
     +'<button id="btn-result-home">回首頁</button></div>';
@@ -936,6 +941,8 @@ function renderResult(R){
   show("result");
   $("btn-share").addEventListener("click",function(){copyText(share,"成果卡已複製");});
   $("btn-result-home").addEventListener("click",function(){show("home");});
+  var bp=$("btn-practice-again");
+  if(bp) bp.addEventListener("click",startPractice);
   var bb=$("btn-bonus");
   if(bb) bb.addEventListener("click",function(){
     refreshDailyPools();
@@ -1042,9 +1049,9 @@ function bindReset(){
 
 /* ===== 三步引導 ===== */
 var ONBOARD=[
- ["第一步・找線索","點場景右下角的小放大鏡圖示，鏡片出現、小圖示隱藏；拖著鏡片找線索，鏡面會 2 倍放大場景。靠近熱點時它會發亮，停留一下或放開，就收集到一條線索（+30 分），只留下打勾。放開後鏡片收起、小圖示回來。"],
- ["第二步・猜地點與年份","線索只給材料、不提年代。四選一猜地點（400 分），滑桿猜年份（最高 600 分），滑動時有冷溫熱直覺提示。滿分 1090；正式局拿到真百分百，再加 100 分蓋神探印章。提示每天 3 次。"],
- ["第三步・補考與加賽","地點猜錯不揭曉，隔天補考：答對補一半分數，再錯揭曉結案。地點對、年份差 ≤3、線索 ≥2 是「接近完美」，解鎖加賽連鎖，提示再補 1 次。新手先練習一局，再挑戰今日正式題。"]
+ ["第一步・找線索","點中央小放大鏡，拖鏡片找發亮熱點，收集線索 +30。"],
+ ["第二步・猜地點與年份","猜地點 400 分、猜年份最高 600 分，滿分 1090。提示每天 3 次。"],
+ ["第三步・補考與加賽","猜錯隔天補考，接近完美加賽。練習不限次數、不給答案。"]
 ];
 function showOnboard(){
   var step=0;
