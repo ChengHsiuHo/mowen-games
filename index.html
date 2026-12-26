@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>時光留痕——老場景偵探</title>
-<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：拖放大鏡找線索、猜地點、猜年份，36 題台灣地標，每週一新增 7 題。無註冊、無追蹤，紀錄只存在你的裝置。">
+<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：點小放大鏡找線索、猜地點、猜年份，36 題台灣地標，每週一新增 7 題。無註冊、無追蹤，紀錄只存在你的裝置。">
 <meta property="og:title" content="時光留痕——老場景偵探">
-<meta property="og:description" content="拖放大鏡找線索，猜地點、猜年份。36 題台灣地標，每日一題，每週一新增 7 題。">
+<meta property="og:description" content="點小放大鏡找線索，猜地點、猜年份。36 題台灣地標，每日一題，每週一新增 7 題。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta name="theme-color" content="#7a1f1f">
@@ -73,14 +73,15 @@ footer button{min-height:40px;padding:7px 12px;font-size:13.5px;margin:2px}
 .lens-inner{position:absolute;left:0;top:0}
 .lens-inner img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 45%)}
-.handle{position:absolute;z-index:6;transform:translate(-50%,0);background:rgba(109,76,34,.45);color:rgba(253,243,223,.9);border:1px solid rgba(76,51,19,.5);
-  border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;min-height:22px;width:76px;box-shadow:0 2px 8px rgba(40,20,0,.25);opacity:.65;
-  touch-action:none;cursor:grab;white-space:nowrap}
-.handle:active{cursor:grabbing;opacity:.9;background:rgba(109,76,34,.75)}
+.lens-icon{position:absolute;z-index:6;right:10px;bottom:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
+  background:rgba(253,243,223,.88);border:1px solid rgba(109,76,34,.55);font-size:21px;line-height:1;box-shadow:0 2px 8px rgba(40,20,0,.25);
+  touch-action:none;cursor:grab}
+.lens-icon:active{cursor:grabbing}
+.lens-icon.hidden-icon{opacity:0;pointer-events:none}
 .hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;width:34px;height:34px;border-radius:50%;
   display:grid;place-items:center;font-size:17px;font-weight:700}
 .hotspot.glow{border:3px solid var(--gold);background:rgba(255,214,120,.55);animation:pulse .7s infinite alternate}
-.hotspot.done{background:var(--good);color:#fff;border:2px solid #fdf3df;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.hotspot.done{background:none;border:none;border-radius:0;color:#1e7a34;font-size:26px;text-shadow:0 1px 0 #fdf3df,0 0 6px rgba(253,243,223,.95)}
 @keyframes pulse{from{box-shadow:0 0 0 2px rgba(176,125,43,.5)}to{box-shadow:0 0 0 12px rgba(176,125,43,.15)}}
 .clue-grid{display:grid;gap:9px;margin-top:10px}
 .clue{border:1px dashed var(--line);border-radius:10px;padding:11px 13px;line-height:1.65;font-size:15px;background:rgba(176,125,43,.05)}
@@ -144,12 +145,12 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"></div>
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
-      <p class="story" style="margin:12px 0 4px">每天一張老場景：拖放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
+      <p class="story" style="margin:12px 0 4px">每天一張老場景：點小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
       <p class="small muted" style="margin:4px 0 0">題庫 <b>36 題</b>台灣地標，每週一新增 <b>7 題</b>。無註冊、無追蹤，紀錄只存在這台裝置。</p>
       <div id="home-notices"></div>
       <div id="home-cta" style="margin-top:14px"></div>
       <div class="btn-grid">
-        <button id="btn-practice">練習模式<br><span class="small muted">不限次數・不進相簿</span></button>
+        <button id="btn-practice">練習模式<br><span class="small muted">只給一題・不進相簿</span></button>
         <button id="btn-album">地標相簿<br><span class="small muted" id="album-count">已收集 0 / 36</span></button>
         <button id="btn-makeup">補考清單<br><span class="small muted" id="makeup-count">目前沒有待補考</span></button>
         <button id="btn-records">紀錄碼<br><span class="small muted">匯出・匯入・重置</span></button>
@@ -168,7 +169,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <h2>怎麼玩</h2>
       <p class="small" style="margin:0">
-        ① 按住場景下方的<b>放大鏡拖桿</b>拖動，鏡面 2 倍放大；熱點靠近會發亮，停留或放開就收集線索（每條 +30）。<br>
+        ① 點場景右下角的<b>小放大鏡圖示</b>，鏡片出現、小圖示隱藏；拖著鏡片找線索，鏡面 2 倍放大，熱點靠近會發亮，停留或放開就收集線索（每條 +30），放開後鏡片收起、小圖示回來。<br>
         ② 四選一猜地點（400 分），滑桿猜年份（最高 600 分，越接近越高），滿分 1090。<br>
         ③ 提示每天 3 次：年代方向 −80、地區方向 −120，每題各一次；加賽再補 1 次。<br>
         ④ 地點對、年份差 ≤3、線索 ≥2＝接近完美，解鎖加賽連鎖。地點猜錯不揭曉，隔天補考，答對補一半分數。<br>
@@ -190,8 +191,13 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
         <button class="ghost" id="btn-quit" style="min-height:40px;padding:6px 12px">離開</button>
       </div>
       <div class="scene-wrap" id="scene-wrap"></div>
-      <div class="caption">依年代重繪的場景插圖・按住拖桿移動放大鏡，找發亮的熱點</div>
+      <div class="caption">依年代重繪的場景插圖・點小放大鏡圖示，拖鏡片找發亮的熱點</div>
       <div class="clue-grid" id="clue-grid"></div>
+      <div class="btn-grid">
+        <button id="btn-hint-year">年代方向提示<br><span class="small muted">−80 分・每題一次</span></button>
+        <button id="btn-hint-region">地區方向提示<br><span class="small muted">−120 分・每題一次</span></button>
+      </div>
+      <div class="hint-msg" id="hint-msg"></div>
     </div>
     <div class="card">
       <h2>這是哪裡？</h2>
@@ -203,11 +209,6 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
       <div class="temp" id="year-temp"></div>
       <input type="range" id="year-range" min="1900" max="2020" step="1" value="1960" aria-label="猜年份">
       <div class="range-lab"><span>1900</span><span>1960</span><span>2020</span></div>
-      <div class="btn-grid">
-        <button id="btn-hint-year">年代方向提示<br><span class="small muted">−80 分・每題一次</span></button>
-        <button id="btn-hint-region">地區方向提示<br><span class="small muted">−120 分・每題一次</span></button>
-      </div>
-      <div class="hint-msg" id="hint-msg"></div>
     </div>
     <button class="primary big" id="btn-submit">交卷</button>
     <p class="small muted" style="text-align:center" id="submit-note"></p>
@@ -620,9 +621,9 @@ function renderHome(){
       +(rec.status==="pending"?"，地點猜錯——已排入明日補考，答案還沒揭曉。":"，得分 <b>"+rec.score+"</b> 分。")
       +'明天同一時間換新題，全世界同一題。</div>';
     if(canMakeup) cta+='<button class="primary big" id="cta-makeup">開始補考（今日可考 '+(MAKEUP_PER_DAY-state.makeupDone.count)+' 題）</button>';
-    else cta+='<button class="primary big" id="cta-practice">再練一題（練習不限次數）</button>';
+    else cta+= state.practiceDone ? '' : '<button class="primary big" id="cta-practice">練習一題</button>';
   }else if(!state.practiceDone && !state.formalPlayed && collectedCount()===0){
-    cta+='<div class="notice" style="margin-top:0">新手先練習：先玩一局練習熟悉放大鏡，今日正式題就解鎖。練習不限次數、不進相簿。</div>'
+    cta+='<div class="notice" style="margin-top:0">新手先練習：先玩一局練習熟悉放大鏡，今日正式題就解鎖。練習只給一題、不進相簿。</div>'
       +'<button class="primary big" id="cta-practice">先練習一局</button>'
       +'<button class="big" disabled style="width:100%;margin-top:10px">今日正式題（練習後解鎖）</button>';
   }else{
@@ -652,6 +653,7 @@ $("btn-records").addEventListener("click",function(){show("records");});
 var S=null; /* session */
 var MODE_LABEL={daily:"每日正式題",practice:"練習模式",makeup:"補考",bonus:"加賽連鎖"};
 function startPractice(){
+  if(state.practiceDone){ toast("練習只給一題，已經練過了"); return; }
   var q=Q[Math.floor(Math.random()*Q.length)];
   startGame("practice",q.id);
 }
@@ -693,13 +695,13 @@ function buildScene(){
   }).join("");
   wrap.innerHTML=sceneSVG(q)+markers
     +'<div class="lens" id="lens"><div class="lens-inner" id="lens-inner">'+sceneSVG(q)+"</div></div>"
-    +'<button type="button" class="handle" id="lens-handle" aria-label="放大鏡拖桿：按住拖動，或用方向鍵移動、Enter 收集線索">拖桿</button>';
+    +'<button type="button" class="lens-icon" id="lens-handle" aria-label="放大鏡：點住出現鏡片並拖動找線索，放開收起；或用方向鍵移動、Enter 收集線索">🔍</button>';
   initLens();
 }
 function buildClues(){
   $("clue-grid").innerHTML=S.q.clues.map(function(clue,i){
     if(S.clues[i]) return '<div class="clue"><span class="tag">線索'+(i+1)+"・"+esc(S.q.hotspots[i].label)+"</span>"+esc(clue)+" <b>(+30)</b></div>";
-    return '<div class="clue locked">線 索 '+(i+1)+"・尚未收集（拖放大鏡找熱點）</div>";
+    return '<div class="clue locked">線 索 '+(i+1)+"・尚未收集（點小放大鏡找熱點）</div>";
   }).join("");
 }
 function collectClue(i){
@@ -733,10 +735,7 @@ function initLens(){
   var cx=null, cy=null, dragging=false, idleTimer=null, dwellTimer=null, dwellIdx=-1, nearIdx=-1;
   function placeHandle(){
     var rect=wrap.getBoundingClientRect();
-    if(cx===null){ cx=rect.width/2; cy=rect.height-96; }
-    var lensR=lens.offsetWidth/2;
-    handle.style.left=cx+"px";
-    handle.style.top=Math.min(rect.height-50, cy+lensR+8)+"px";
+    if(cx===null){ cx=rect.width/2; cy=rect.height/2; }
   }
   function render(){
     var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
@@ -746,9 +745,11 @@ function initLens(){
     placeHandle(); checkNear(rect);
   }
   function showLens(){
-    lens.classList.add("on");
+    lens.classList.add("on"); handle.classList.add("hidden-icon");
     clearTimeout(idleTimer);
-    idleTimer=setTimeout(function(){ lens.classList.remove("on"); clearGlow(); },1400);
+  }
+  function hideLens(){
+    lens.classList.remove("on"); handle.classList.remove("hidden-icon"); clearGlow();
   }
   function clearGlow(){
     S.q.hotspots.forEach(function(h,i){ var m=$("hot-"+i); if(m&&!S.clues[i]){m.className="hotspot";m.textContent="";} });
@@ -774,7 +775,7 @@ function initLens(){
   function moveTo(clientX,clientY){
     var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
     cx=Math.max(10,Math.min(rect.width-10,clientX-rect.left));
-    cy=Math.max(10,Math.min(rect.height-10,clientY-rect.top-(lensR+34)));
+    cy=Math.max(10,Math.min(rect.height-10,clientY-rect.top-(lensR*0.55)));
     render(); showLens();
   }
   handle.addEventListener("pointerdown",function(e){
@@ -785,13 +786,13 @@ function initLens(){
   function release(){
     if(!dragging) return; dragging=false;
     if(nearIdx>=0) collectClue(nearIdx);
-    clearGlow(); showLens();
+    hideLens();
   }
   handle.addEventListener("pointerup",release);
   handle.addEventListener("pointercancel",release);
   handle.addEventListener("keydown",function(e){
     var rect=wrap.getBoundingClientRect(), step=18;
-    if(cx===null){cx=rect.width/2;cy=rect.height-96;}
+    if(cx===null){cx=rect.width/2;cy=rect.height/2;}
     if(e.key==="ArrowLeft")cx-=step; else if(e.key==="ArrowRight")cx+=step;
     else if(e.key==="ArrowUp")cy-=step; else if(e.key==="ArrowDown")cy+=step;
     else if(e.key==="Enter"||e.key===" "){ if(nearIdx>=0)collectClue(nearIdx); e.preventDefault(); return; }
@@ -929,13 +930,12 @@ function renderResult(R){
   body+='<div style="margin-top:16px;display:grid;gap:10px">'
     +(canBonus?'<button class="primary big" id="btn-bonus">接近完美！進入加賽連鎖（提示 +1）</button>':"")
     +'<button id="btn-share">複製成果卡文字</button>'
-    +(R.mode==="practice"?'<button id="btn-again">再練一題</button>':"")
+    
     +'<button id="btn-result-home">回首頁</button></div>';
   $("result-body").innerHTML='<div class="card">'+head+body+"</div>";
   show("result");
   $("btn-share").addEventListener("click",function(){copyText(share,"成果卡已複製");});
   $("btn-result-home").addEventListener("click",function(){show("home");});
-  var ba=$("btn-again"); if(ba) ba.addEventListener("click",startPractice);
   var bb=$("btn-bonus");
   if(bb) bb.addEventListener("click",function(){
     refreshDailyPools();
@@ -1042,7 +1042,7 @@ function bindReset(){
 
 /* ===== 三步引導 ===== */
 var ONBOARD=[
- ["第一步・找線索","按住場景下方的「放大鏡拖桿」拖動，鏡面會 2 倍放大場景。靠近熱點時它會發亮，停留一下或放開拖桿，就收集到一條線索（+30 分），打勾的位置就是熱點正確位置。鏡面不動 1.4 秒會自動消失。"],
+ ["第一步・找線索","點場景右下角的小放大鏡圖示，鏡片出現、小圖示隱藏；拖著鏡片找線索，鏡面會 2 倍放大場景。靠近熱點時它會發亮，停留一下或放開，就收集到一條線索（+30 分），只留下打勾。放開後鏡片收起、小圖示回來。"],
  ["第二步・猜地點與年份","線索只給材料、不提年代。四選一猜地點（400 分），滑桿猜年份（最高 600 分），滑動時有冷溫熱直覺提示。滿分 1090；正式局拿到真百分百，再加 100 分蓋神探印章。提示每天 3 次。"],
  ["第三步・補考與加賽","地點猜錯不揭曉，隔天補考：答對補一半分數，再錯揭曉結案。地點對、年份差 ≤3、線索 ≥2 是「接近完美」，解鎖加賽連鎖，提示再補 1 次。新手先練習一局，再挑戰今日正式題。"]
 ];
