@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>時光留痕——老場景偵探</title>
-<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：按住小放大鏡找線索、猜地點、猜年份。無註冊、無追蹤，紀錄只存在你的裝置。">
+<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：按住小放大鏡找線索、猜地點、猜年份。無註冊、只做匿名總數統計，不記個人，紀錄只存在你的裝置。">
 <meta property="og:title" content="時光留痕——老場景偵探">
 <meta property="og:description" content="按住小放大鏡找線索，猜地點、猜年份。每日一題。">
 <meta property="og:type" content="website">
@@ -156,7 +156,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
       <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"></div>
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
       <p class="story" style="margin:12px 0 4px">每天一張老場景：按住小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
-      <p class="small muted" style="margin:4px 0 0">無註冊、無追蹤，紀錄只存在這台裝置。</p>
+      <p class="small muted" style="margin:4px 0 0">無註冊、只做匿名總數統計，不記個人，紀錄只存在這台裝置。</p>
       <div id="home-notices"></div>
       <div id="home-cta" style="margin-top:14px"></div>
       <div class="btn-grid">
@@ -265,7 +265,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
   <footer>
     《時光留痕——老場景偵探》公開版<br>
     場景皆為依年代重繪的原創插圖，非歷史照片；故事與年份以揭曉頁來源為準。<br>
-    無註冊・無追蹤・紀錄只存在你的裝置
+    無註冊・只做匿名總數統計，不記個人・紀錄只存在你的裝置
   </footer>
 </div>
 
@@ -564,6 +564,16 @@ var state;
 try{ state=sanitize(JSON.parse(localStorage.getItem(LS_KEY)||"null")); }catch(e){ state=defaultState(); }
 function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){} }
 function todayKey(){ return dateKeyOf(new Date()); }
+/* ===== 匿名總數統計（只記日期與總數，不記個人；同裝置當天各一次） ===== */
+function countStat(event){
+  try{
+    var key="slh-stat-"+event+"-"+todayKey();
+    if(localStorage.getItem(key)) return;
+    localStorage.setItem(key,"1");
+    fetch("https://mowen-games-stats.mowen-games.workers.dev/count",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:event}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
 function refreshDailyPools(){
   var t=todayKey(), changed=false;
   if(state.hints.date!==t){ state.hints={date:t,left:3}; changed=true; }
@@ -906,6 +916,7 @@ $("btn-submit").addEventListener("click",function(){
     }
   }
   save();
+  if(S.mode==="daily") countStat("complete");
   renderResult({q:q,mode:S.mode,correct:correct,sc:sc,near:near,finalScore:finalScore,
     revealed:revealed,pending:pending,autoNotes:autoNotes,guessYear:S.year,selected:S.selected,
     clueCount:S.clueCount,chain:S.chain,chainUsed:S.chainUsed});
@@ -959,7 +970,7 @@ function renderResult(R){
     +'<button id="btn-result-home">回首頁</button></div>';
   $("result-body").innerHTML='<div class="card">'+head+body+"</div>";
   show("result");
-  $("btn-share").addEventListener("click",function(){copyText(share,"成果卡已複製");});
+  $("btn-share").addEventListener("click",function(){countStat("share");copyText(share,"成果卡已複製");});
   $("btn-result-home").addEventListener("click",function(){show("home");});
   var bp=$("btn-practice-again");
   if(bp) bp.addEventListener("click",startPractice);
@@ -1127,6 +1138,7 @@ $("btn-theme").addEventListener("click",function(){
   $("hero-scene").innerHTML=sceneSVG(null);
   refreshDailyPools();
   renderHome();
+  countStat("open");
   maybeOnboard(false);
 })();
 </script>
