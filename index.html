@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>時光留痕——老場景偵探</title>
+<meta name="description" content="每天一張依年代重繪的台灣老場景插圖：拖放大鏡找線索、猜地點、猜年份，36 題台灣地標，每週一新增 7 題。無註冊、無追蹤，紀錄只存在你的裝置。">
+<meta property="og:title" content="時光留痕——老場景偵探">
+<meta property="og:description" content="拖放大鏡找線索，猜地點、猜年份。36 題台灣地標，每日一題，每週一新增 7 題。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta name="theme-color" content="#7a1f1f">
+<style>
+:root{
+  --paper:#f3e7cf; --paper2:#eaddbd; --card:#faf2dd; --ink:#3b2a1a; --muted:#7d6a52;
+  --red:#8c2321; --red2:#a52a24; --gold:#b07d2b; --line:#c9b183; --good:#3e6b34;
+  --shadow:0 4px 18px rgba(80,50,10,.22); --radius:14px;
+}
+html[data-theme="dark"]{
+  --paper:#221a12; --paper2:#2b2015; --card:#2e2317; --ink:#ecdcbc; --muted:#b8a37e;
+  --red:#d96a5e; --red2:#e07a6a; --gold:#d9a44a; --line:#5a4630; --good:#8fc47e;
+  --shadow:0 4px 18px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(176,125,43,.18), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(120,85,30,.035) 0 2px, transparent 2px 5px),
+    linear-gradient(var(--paper), var(--paper2));
+  min-height:100vh;
+}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:6px 2px 10px}
+h1{font-size:26px;margin:0;letter-spacing:.06em;line-height:1.25}
+h1 .sub{display:block;font-size:14px;color:var(--muted);letter-spacing:.35em;margin-top:2px}
+.seal{display:inline-grid;place-items:center;width:52px;height:52px;flex:0 0 auto;border:3px solid var(--red);border-radius:8px;color:var(--red);
+  font-weight:700;font-size:15px;line-height:1.15;text-align:center;transform:rotate(-4deg);background:rgba(140,35,33,.06)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:19px;letter-spacing:.05em}
+.muted{color:var(--muted)} .small{font-size:13px;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:12px 16px;font-size:16px;min-height:48px;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--red);border-color:var(--red);color:#fdf3df;font-weight:700;width:100%}
+html[data-theme="dark"] button.primary{color:#241207}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.big{font-size:18px;padding:15px 16px}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn-grid button{width:100%}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--muted);background:rgba(176,125,43,.08)}
+.pill b{color:var(--ink)}
+.notice{border-left:4px solid var(--gold);padding:8px 12px;background:rgba(176,125,43,.10);border-radius:0 10px 10px 0;margin:10px 0;line-height:1.7;font-size:14px}
+.hero-scene{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8d5ae}
+.hero-scene svg{display:block;width:100%;height:auto}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.08em}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat-grid .num{font-size:22px;font-weight:700}
+.stat-grid .lab{font-size:12px;color:var(--muted)}
+footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
+footer button{min-height:40px;padding:7px 12px;font-size:13.5px;margin:2px}
+/* 遊戲 */
+.mode-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.scene-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8d5ae;touch-action:none;user-select:none;-webkit-user-select:none}
+.scene-wrap>svg{display:block;width:100%;height:auto}
+.lens{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;border:4px solid #6d4c22;outline:2px solid rgba(253,243,223,.8);
+  overflow:hidden;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:0 10px 26px rgba(40,20,0,.45);z-index:5;background:#e8d5ae}
+.lens.on{opacity:1}
+.lens-inner{position:absolute;left:0;top:0}
+.lens-inner svg{display:block}
+.lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 45%)}
+.handle{position:absolute;z-index:6;transform:translate(-50%,0);background:#6d4c22;color:#fdf3df;border:2px solid #4c3313;
+  border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:700;min-height:44px;box-shadow:0 4px 12px rgba(40,20,0,.4);
+  touch-action:none;cursor:grab;white-space:nowrap}
+.handle:active{cursor:grabbing}
+.hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;font-size:17px;font-weight:700}
+.hotspot.glow{border:3px solid var(--gold);background:rgba(255,214,120,.55);animation:pulse .7s infinite alternate}
+.hotspot.done{background:var(--good);color:#fff;border:2px solid #fdf3df;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+@keyframes pulse{from{box-shadow:0 0 0 2px rgba(176,125,43,.5)}to{box-shadow:0 0 0 12px rgba(176,125,43,.15)}}
+.clue-grid{display:grid;gap:9px;margin-top:10px}
+.clue{border:1px dashed var(--line);border-radius:10px;padding:11px 13px;line-height:1.65;font-size:15px;background:rgba(176,125,43,.05)}
+.clue.locked{color:var(--muted);text-align:center;letter-spacing:.15em}
+.clue .tag{color:var(--red);font-weight:700;margin-right:6px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opt{padding:15px 8px;font-size:17px;font-weight:700}
+.opt.sel{background:var(--red);border-color:var(--red);color:#fdf3df}
+html[data-theme="dark"] .opt.sel{color:#241207}
+.year-big{font-size:40px;font-weight:700;text-align:center;letter-spacing:.04em}
+.temp{text-align:center;font-size:15px;color:var(--red);font-weight:700;min-height:24px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.range-lab{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:-6px}
+.hint-msg{margin-top:10px;line-height:1.7;font-size:15px}
+.hint-msg div{border-left:4px solid var(--red);padding:6px 11px;background:rgba(140,35,33,.07);border-radius:0 9px 9px 0;margin:7px 0}
+/* 結果 */
+.stamp{display:inline-grid;place-items:center;border:3.5px solid var(--red);color:var(--red);border-radius:10px;
+  padding:8px 16px;font-size:21px;font-weight:700;letter-spacing:.18em;transform:rotate(-5deg);background:rgba(140,35,33,.06)}
+.stamp.gold{border-color:var(--gold);color:var(--gold)}
+.score-big{font-size:52px;font-weight:700;text-align:center;line-height:1.1}
+.breakdown{width:100%;border-collapse:collapse;font-size:15.5px}
+.breakdown td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+.breakdown td:last-child{text-align:right;font-weight:700}
+.story{line-height:1.95;font-size:16px}
+.story a{color:var(--red)}
+/* 相簿 */
+.album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.album-item{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:rgba(176,125,43,.05);text-align:center}
+.album-item svg{display:block;width:100%;height:auto}
+.album-item .nm{font-size:13.5px;font-weight:700;padding:6px 4px 1px;line-height:1.4}
+.album-item .yr{font-size:12px;color:var(--muted);padding-bottom:7px}
+.album-item.locked svg{filter:grayscale(1) brightness(.45) contrast(1.15);opacity:.75}
+.badge{display:inline-block;border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 12px;font-weight:700;font-size:13.5px}
+/* 彈窗 */
+.overlay{position:fixed;inset:0;background:rgba(35,20,5,.62);z-index:50;display:grid;place-items:end center;padding:12px}
+.overlay .sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;
+  padding:22px;box-shadow:var(--shadow);max-height:88vh;overflow:auto}
+@media(min-width:640px){.overlay{place-items:center}}
+.dots{display:flex;gap:7px;justify-content:center;margin:14px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red)}
+.step-num{color:var(--red);font-weight:700;letter-spacing:.3em;font-size:13px}
+.sheet h2{margin:6px 0 10px;font-size:22px}
+.sheet p{line-height:1.9;font-size:16px}
+textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var(--line);border-radius:10px;background:var(--paper);
+  color:var(--ink);padding:11px;word-break:break-all}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;
+  background:#3b2a1a;color:#fdf3df;padding:12px 20px;border-radius:999px;font-size:15px;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>時光留痕<span class="sub">老 場 景 偵 探</span></h1>
+    <div class="seal" aria-hidden="true">時光<br>留痕</div>
+  </header>
+
+  <!-- 首頁 -->
+  <main id="view-home">
+    <div class="card">
+      <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"></div>
+      <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
+      <p class="story" style="margin:12px 0 4px">每天一張老場景：拖放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
+      <p class="small muted" style="margin:4px 0 0">題庫 <b>36 題</b>台灣地標，每週一新增 <b>7 題</b>。無註冊、無追蹤，紀錄只存在這台裝置。</p>
+      <div id="home-notices"></div>
+      <div id="home-cta" style="margin-top:14px"></div>
+      <div class="btn-grid">
+        <button id="btn-practice">練習模式<br><span class="small muted">不限次數・不進相簿</span></button>
+        <button id="btn-album">地標相簿<br><span class="small muted" id="album-count">已收集 0 / 36</span></button>
+        <button id="btn-makeup">補考清單<br><span class="small muted" id="makeup-count">目前沒有待補考</span></button>
+        <button id="btn-records">紀錄碼<br><span class="small muted">匯出・匯入・重置</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>我的偵探紀錄</h2>
+      <div class="stat-grid">
+        <div><div class="num" id="st-total">0</div><div class="lab">累計分數</div></div>
+        <div><div class="num" id="st-streak">0</div><div class="lab">連續天數</div></div>
+        <div><div class="num" id="st-correct">0</div><div class="lab">猜對地點</div></div>
+        <div><div class="num" id="st-perfect">0</div><div class="lab">神探印章</div></div>
+      </div>
+      <p class="small muted" id="st-hints" style="text-align:center;margin:12px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>怎麼玩</h2>
+      <p class="small" style="margin:0">
+        ① 按住場景下方的<b>放大鏡拖桿</b>拖動，鏡面 2 倍放大；熱點靠近會發亮，停留或放開就收集線索（每條 +30）。<br>
+        ② 四選一猜地點（400 分），滑桿猜年份（最高 600 分，越接近越高），滿分 1090。<br>
+        ③ 提示每天 3 次：年代方向 −80、地區方向 −120，每題各一次；加賽再補 1 次。<br>
+        ④ 地點對、年份差 ≤3、線索 ≥2＝接近完美，解鎖加賽連鎖。地點猜錯不揭曉，隔天補考，答對補一半分數。<br>
+        ⑤ 正式局拿到滿分 1090，再加 100 分並蓋「神探」印章。
+      </p>
+      <div class="row" style="margin-top:12px">
+        <button class="ghost" id="btn-rewatch">重看三步引導</button>
+        <button class="ghost" id="btn-theme">深色模式</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 遊戲 -->
+  <main id="view-game" class="hidden">
+    <div class="card">
+      <div class="mode-line">
+        <span class="pill" id="game-mode">每日一題</span>
+        <span class="pill" id="game-hints"></span>
+        <button class="ghost" id="btn-quit" style="min-height:40px;padding:6px 12px">離開</button>
+      </div>
+      <div class="scene-wrap" id="scene-wrap"></div>
+      <div class="caption">依年代重繪的場景插圖・按住拖桿移動放大鏡，找發亮的熱點</div>
+      <div class="clue-grid" id="clue-grid"></div>
+    </div>
+    <div class="card">
+      <h2>這是哪裡？</h2>
+      <div class="opt-grid" id="opt-grid"></div>
+    </div>
+    <div class="card">
+      <h2>這是哪一年？</h2>
+      <div class="year-big" id="year-big">1960</div>
+      <div class="temp" id="year-temp"></div>
+      <input type="range" id="year-range" min="1900" max="2020" step="1" value="1960" aria-label="猜年份">
+      <div class="range-lab"><span>1900</span><span>1960</span><span>2020</span></div>
+      <div class="btn-grid">
+        <button id="btn-hint-year">年代方向提示<br><span class="small muted">−80 分・每題一次</span></button>
+        <button id="btn-hint-region">地區方向提示<br><span class="small muted">−120 分・每題一次</span></button>
+      </div>
+      <div class="hint-msg" id="hint-msg"></div>
+    </div>
+    <button class="primary big" id="btn-submit">交卷</button>
+    <p class="small muted" style="text-align:center" id="submit-note"></p>
+  </main>
+
+  <!-- 結果 -->
+  <main id="view-result" class="hidden"><div id="result-body"></div></main>
+
+  <!-- 相簿 -->
+  <main id="view-album" class="hidden">
+    <div class="card">
+      <div class="row spread"><h2 style="margin:0">地標相簿</h2><button class="ghost" data-back>回首頁</button></div>
+      <p class="small muted">正式題、補考與加賽揭曉過的地標會收進相簿；練習不收錄。未收集的是剪影，集滿一區有徽章。</p>
+      <div id="album-body"></div>
+    </div>
+  </main>
+
+  <!-- 補考清單 -->
+  <main id="view-makeup" class="hidden">
+    <div class="card">
+      <div class="row spread"><h2 style="margin:0">補考清單</h2><button class="ghost" data-back>回首頁</button></div>
+      <p class="small muted">地點猜錯的題目隔天才能補考，每天最多考 3 題、最舊的先考；清單上限 9 題，超過時最舊一題自動揭曉進相簿。補考答對補一半分數，再錯就揭曉結案。</p>
+      <div id="makeup-body"></div>
+    </div>
+  </main>
+
+  <!-- 紀錄碼 -->
+  <main id="view-records" class="hidden">
+    <div class="card">
+      <div class="row spread"><h2 style="margin:0">紀錄碼</h2><button class="ghost" data-back>回首頁</button></div>
+      <p class="small muted">紀錄只存在這台裝置的瀏覽器裡。匯出紀錄碼，換裝置時貼上匯入即可還原。</p>
+      <h2 style="font-size:16px">匯出</h2>
+      <textarea id="export-code" readonly aria-label="匯出的紀錄碼"></textarea>
+      <button class="primary" id="btn-copy-code" style="margin-top:10px">複製紀錄碼</button>
+      <h2 style="font-size:16px;margin-top:22px">匯入</h2>
+      <textarea id="import-code" placeholder="貼上 SLH1. 開頭的紀錄碼" aria-label="匯入的紀錄碼"></textarea>
+      <div id="import-summary"></div>
+      <button class="primary" id="btn-import" style="margin-top:10px">檢查紀錄碼</button>
+      <h2 style="font-size:16px;margin-top:22px">重置</h2>
+      <p class="small muted">清掉相簿、分數、補考與提示紀錄，回到新手狀態。引導看過的記號也會一併清除。</p>
+      <div id="reset-zone"><button id="btn-reset" style="color:var(--red);border-color:var(--red)">重置全部紀錄</button></div>
+    </div>
+  </main>
+
+  <footer>
+    《時光留痕——老場景偵探》公開版・題庫 36 題，每週一新增 7 題<br>
+    場景皆為依年代重繪的原創插圖，非歷史照片；故事與年份以揭曉頁來源為準。<br>
+    無註冊・無追蹤・紀錄只存在你的裝置
+  </footer>
+</div>
+
+<div id="overlay-root"></div>
+<div id="toast-root"></div>
+<script>
+"use strict";
+/*PURE-BEGIN*/
+/* ===== 純邏輯（可獨立驗證） ===== */
+var TOTAL_Q = 36;
+function dateKeyOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysOfKey(key){ var p=key.split("-"); return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); }
+function keyOfDays(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); }
+/* 每日一題：日期天數*5+3 mod 36，全世界同一天同一題 */
+function dailyIndex(dateKey){ var n=daysOfKey(dateKey)*5+3; return ((n%TOTAL_Q)+TOTAL_Q)%TOTAL_Q; }
+/* 計分：地點400 + 年份 round(600*exp(-差/18)) + 線索30/條 − 提示；滿分1090 */
+function scoreCalc(o){
+  var loc = o.locationCorrect ? 400 : 0;
+  var diff = Math.abs(o.guessYear - o.answerYear);
+  var yr = Math.round(600*Math.exp(-diff/18));
+  var clue = 30*(o.clues||0);
+  var hint = o.hintCost||0;
+  var total = Math.max(0, loc+yr+clue-hint);
+  var perfect = !!(o.formal && total===1090);
+  return {loc:loc, year:yr, yearDiff:diff, clue:clue, hint:hint, total:total,
+          perfect:perfect, final: total + (perfect?100:0)};
+}
+function isNearPerfect(o){ return !!(o.locationCorrect && Math.abs(o.guessYear-o.answerYear)<=3 && (o.clues||0)>=2); }
+function tempLabel(diff){
+  if(diff<=3) return "燙手——直覺說非常接近";
+  if(diff<=10) return "溫熱——方向感不錯";
+  if(diff<=20) return "微溫——還差一段路";
+  if(diff<=40) return "微涼——年代感偏了";
+  return "冰冷——離那個年代很遠";
+}
+function ratingOf(score, locationCorrect){
+  if(!locationCorrect) return "待補考";
+  if(score>=1090) return "神探";
+  if(score>=950) return "名偵探";
+  if(score>=800) return "老手";
+  if(score>=600) return "熟手";
+  if(score>=400) return "新手";
+  return "入門";
+}
+/* FNV-1a 32-bit 校驗 */
+function fnv1a(str){
+  var h=0x811c9dc5;
+  for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+  return ("0000000"+h.toString(16)).slice(-8);
+}
+function b64urlEncode(str){
+  var b=btoa(unescape(encodeURIComponent(str)));
+  return b.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(s){
+  var b=s.replace(/-/g,"+").replace(/_/g,"/");
+  while(b.length%4) b+="=";
+  return decodeURIComponent(escape(atob(b)));
+}
+/* 紀錄碼：SLH1.<base64url JSON>.<fnv1a校驗> */
+function encodeRecord(payload){
+  var body=b64urlEncode(JSON.stringify(payload));
+  return "SLH1."+body+"."+fnv1a(body);
+}
+function decodeRecord(code){
+  if(typeof code!=="string") throw new Error("紀錄碼格式不對");
+  var parts=code.trim().split(".");
+  if(parts.length!==3 || parts[0]!=="SLH1") throw new Error("紀錄碼要以 SLH1. 開頭");
+  if(fnv1a(parts[1])!==parts[2].toLowerCase()) throw new Error("校驗碼對不上，紀錄碼可能抄錯或被改過");
+  var payload=JSON.parse(b64urlDecode(parts[1]));
+  if(!payload || payload.app!=="shiguang-liuhen" || !payload.state) throw new Error("這不是《時光留痕》的紀錄碼");
+  return payload;
+}
+/* 補考清單：上限9，超過最舊自動揭曉；同題不重複排 */
+var MAKEUP_CAP=9, MAKEUP_PER_DAY=3;
+function enqueueMakeup(queue, item){
+  var q=queue.slice(), auto=[];
+  if(q.some(function(x){return x.qid===item.qid;})) return {queue:q, autoRevealed:auto, added:false};
+  q.push(item);
+  while(q.length>MAKEUP_CAP){ auto.push(q.shift()); }
+  return {queue:q, autoRevealed:auto, added:true};
+}
+function eligibleMakeup(queue, todayKey){
+  return queue.filter(function(x){ return x.availableDate<=todayKey; });
+}
+/*PURE-END*/
+
+/* ===== 題庫 36 題 =====
+   [id, 地標, 年, 區, 難度, 四選項, alt, 三線索, 熱點[標籤,x%,y%], 故事, 來源標籤, 來源URL, 場景型] */
+var QUESTIONS=[
+["ximen","西門紅樓",1908,"北","簡單",["西門紅樓","迪化街","艋舺龍山寺","鹿港老街"],"紅磚八角樓前的市集與人力車",
+ ["紅磚八角形兩層樓，拱窗一圈排開","人力車與腳踏車停在市集入口，街面沒有汽車","行人穿和服與長衫，木電線桿沿街立著"],
+ [["八角堂",50,38],["人力車",72,72],["行人服裝",24,66]],
+ "1908 年 12 月，西門市場的紅磚八角堂與十字樓落成，由日本建築師近藤十郎設計，是台灣最早的新式市場之一。戰後它先後做過說書場與戲院，1997 年列為市定古蹟，成了今天的西門紅樓。",
+ "台北市文化局","https://english.culture.gov.taipei/News_Content.aspx?n=546DBBFFD75F4602&s=9ABC4DE19753711E","octagon"],
+["longshan","艋舺龍山寺",1924,"北","簡單",["鹿港老街","艋舺龍山寺","台南赤崁樓","迪化街"],"龍柱廟門前持香參拜的人群",
+ ["廟門前一對銅鑄龍柱，龍身盤繞柱面","屋脊剪黏色彩鮮明，燕尾脊高高翹起","參拜者提著香籃，門口腳踏車排成一列"],
+ [["銅龍柱",38,55],["屋脊剪黏",55,28],["參拜者",74,74]],
+ "艋舺龍山寺 1738 年動工、1740 年落成。1919 年泉州匠師王益順主持大重修，工程到 1924 年竣工，留下銅鑄龍柱與八角藻井，奠定今日樣貌；2018 年升格國定古蹟。",
+ "Taiwan.md","https://taiwan.md/culture/mengjia-longshan-temple/","temple"],
+["lukang","鹿港老街",1930,"中","中等",["九份山城","迪化街","鹿港老街","淡水老街"],"屋頂覆蓋整條街道的商店街",
+ ["整條街上方搭著屋頂，白天也掛著燈籠","紅磚街屋騎樓下擺著布匹與算盤","挑夫肩挑貨擔，穿旗袍的女子走過街口"],
+ [["不見天街屋頂",50,30],["紅磚街屋",30,62],["挑夫與旗袍",70,72]],
+ "鹿港 1784 年與福建蚶江對渡，迎來六十多年黃金時代，與台南、艋舺並稱「一府二鹿三艋舺」。遮風避雨的「不見天街」在 1934 年市區改正拓寬街道時走入歷史——這張場景畫的正是它消失前幾年。",
+ "UpToGo 鹿港歷史","https://uptogo.com.tw/%e6%ad%b7%e5%8f%b2/%e5%8f%b0%e7%81%a3%e6%ad%b7%e5%8f%b2/%e9%b9%bf%e6%b8%af%e6%ad%b7%e5%8f%b2%e6%95%85%e4%ba%8b%ef%bc%9f/","covered"],
+["jiufen","九份山城",1935,"北","簡單",["基隆港","九份山城","淡水老街","鹿港老街"],"石階山城、紅燈籠與運礦索道",
+ ["陡峭石階兩旁茶樓林立，遠處看得見海","山坡索道吊著礦車，挑夫背著竹簍上下","礦工與提皮箱的商人在石階上交會"],
+ [["石階茶樓",42,48],["運礦索道",72,30],["礦工挑夫",28,76]],
+ "1893 年九份山坡發現小金瓜金礦，淘金人潮湧入；1920 年台陽礦業成立，九份在 1930 年代進入鼎盛。1971 年金礦結束開採，山城一度沒落，直到電影取景才再度熱鬧起來。",
+ "Jiufen Old Street 歷史","https://jiufenoldstreet.com/history","mountaintown"],
+["station","台北車站",1941,"北","中等",["基隆港","圓山大飯店","台北車站","西門紅樓"],"低矮方正的現代主義車站與蒸汽火車",
+ ["鋼筋水泥方正站體，水平線條、沒有鐘塔","站前圓頭汽車與公車並排，旅客提著皮箱","屋後蒸汽火車冒煙，站牆表面平整乾淨"],
+ [["站體線條",50,42],["站前車輛",70,74],["蒸汽火車",28,30]],
+ "第三代台北車站 1939 年改建、1941 年落成，改稱「臺北驛」，是折衷現代主義的鋼筋水泥建築。它服役到 1986 年因鐵路地下化拆除，第四代車站 1989 年啟用，就是今天的台北車站。",
+ "ETtoday 台北車站變遷","https://travel.ettoday.net/article/617935.htm","stationmodern"],
+["chihkan","台南赤崁樓",1960,"南","中等",["艋舺龍山寺","台南赤崁樓","鹿港老街","淡水老街"],"荷蘭城堡基座上的中式樓閣與贔屭碑",
+ ["中式樓閣站在紅磚城堡基座上，基座牆面斑駁","庭院一排石龜馱著石碑，碑面字跡清楚","三輪車與腳踏車停在門口，女子穿及膝洋裝"],
+ [["樓閣與基座",52,36],["贔屭碑",34,70],["三輪車",74,76]],
+ "赤崁樓前身是荷蘭人 1653–1655 年建的普羅民遮城，清代在其上陸續興建海神廟與文昌閣。1960 年，九座贔屭碑自大南門城內遷來，成了今天最醒目的標誌。",
+ "維基百科・赤崁樓","https://zh.wikipedia.org/wiki/%E8%B5%A4%E5%B4%81%E6%A8%93","castle"],
+["zhonghua","中華商場",1965,"北","中等",["西門紅樓","迪化街","中華商場","台北車站"],"鐵路旁長條商場與屋頂霓虹燈",
+ ["八棟三層樓商場沿著鐵路排成一長串","屋頂霓虹燈管拼成大字，招牌一塊挨一塊","三輪車、機車與電影院海報擠滿街邊"],
+ [["八棟商場",46,44],["屋頂霓虹",66,22],["街上車輛",28,76]],
+ "中華商場 1961 年落成，八棟以「忠孝仁愛信義和平」命名，緊鄰西門町，是當時大台北最大的公有商場；1964 年屋頂豎起全台最大的霓虹燈。1992 年拆除，原址成了中華路林蔭大道。",
+ "國家檔案管理局","https://www.archives.gov.tw/tw/arctw/69-1916.html","mall"],
+["dihua","迪化街",1965,"北","中等",["鹿港老街","迪化街","九份山城","艋舺龍山寺"],"巴洛克街屋與布行南北貨",
+ ["巴洛克式立面街屋，花布攤在布行門口","南北貨與中藥材一籃一籃擺滿騎樓","腳踏車與三輪貨車穿梭，街尾露出廟宇屋脊"],
+ [["巴洛克立面",36,38],["南北貨攤",64,66],["廟宇屋脊",82,34]],
+ "迪化街初建於 1850 年代，是大稻埕最重要的市街；1947 年以新疆省會「迪化」命名。1950–70 年代台灣紡織業在此發跡，新光、遠東等集團都從這條街起家；1996 年起成為年貨大街。",
+ "維基百科・迪化街","https://zh.wikipedia.org/zh-cn/%E8%BF%AA%E5%8C%96%E8%A1%97","baroque"],
+["yuanshan","圓山大飯店",1973,"北","簡單",["台南赤崁樓","圓山大飯店","台北101","淡水老街"],"河畔山丘上的紅柱金瓦宮殿式飯店",
+ ["紅柱金瓦宮殿式大樓站在山腰，飛簷層層","橋上轎車車身方正，車頭燈圓而大","河對岸市區樓房低矮，天際線平緩"],
+ [["宮殿式主樓",52,36],["橋上轎車",30,78],["市區天際線",76,60]],
+ "圓山大飯店 1952 年成立，原址是日治時期的台灣神社。1973 年 10 月 10 日，14 層中國宮殿式主樓落成，高 87 公尺，是 1973–1981 年間台灣最高的建築。",
+ "維基百科・圓山大飯店","https://zh.wikipedia.org/wiki/%E5%9C%86%E5%B1%B1%E5%A4%A7%E9%A5%AD%E5%BA%97","palace"],
+["tamsui","淡水老街",1975,"北","簡單",["基隆港","九份山城","淡水老街","鹿港老街"],"河岸老街、漁船與對岸觀音山",
+ ["老街沿著河岸展開，對岸山形平緩","山丘上紅磚城堡俯瞰河口","渡船與漁船靠岸，偉士牌機車停在攤邊"],
+ [["河岸老街",40,62],["紅毛城",24,30],["渡船與機車",70,76]],
+ "淡水紅毛城前身是西班牙人 1629 年建的聖多明哥城，荷蘭人接手改建後因「紅毛人」得名。淡水是北台灣最早開港的河港之一，老街與河岸在 1970 年代仍是漁船與小吃攤的日常。",
+ "文化部・淡水紅毛城","https://twh.boch.gov.tw/taiwan/intro.aspx?id=8&lang=ja_jp","rivertown"],
+["keelung","基隆港",1980,"北","簡單",["淡水老街","基隆港","九份山城","台北車站"],"貨櫃碼頭、起重機與廟口夜市",
+ ["狹長港灣兩側都是山，貨櫃堆滿碼頭","橋式起重機吊著貨櫃，貨輪擠滿內港","前景廟口攤位燈火通明，機車排在路邊"],
+ [["港灣與山",30,34],["貨櫃起重機",58,48],["廟口夜市",74,80]],
+ "基隆港 1863 年作為淡水附港開港，1886 年被視為建港元年。日治時期四期築港工程奠定現代港形，1970 年代前是台灣第一大港，1984 年更成為世界第七大貨櫃港。",
+ "Taipei Times","https://www.taipeitimes.com/News/feat/archives/2026/12/06/2003868956","port"],
+["taipei101","台北101",2004,"北","簡單",["圓山大飯店","台北101","中華商場","西門紅樓"],"跨年煙火下的綠色竹節高塔",
+ ["竹節造型綠色高塔，塔身一節一節收分","煙火從塔身四周綻放，塔尖亮著燈","人群舉著螢光棒，有人拿小相機拍照"],
+ [["竹節高塔",52,36],["跨年煙火",72,24],["人群",34,82]],
+ "台北101 於 2004 年 12 月 31 日落成啟用，高 508 公尺，當晚首度施放跨年煙火，並成為世界第一高樓，直到 2010 年被杜拜哈里發塔超越。",
+ "維基百科・台北101","https://zh.wikipedia.org/wiki/%E5%8F%B0%E5%8C%97101","tower101"],
+["taichung","台中車站",1917,"中","中等",["新竹火車站","台中車站","台北車站","彰化扇形車庫"],"紅磚鐘塔車站與蒸汽火車",
+ ["紅磚牆配白色橫帶，中央鐘塔高聳","站前人力車與腳踏車排班，街面沒有汽車","蒸汽火車進站，月台旅客提著包袱皮箱"],
+ [["鐘塔",52,34],["人力車",30,76],["蒸汽火車",74,58]],
+ "第二代台中車站 1917 年落成，後期文藝復興風格、紅磚牆與中央鐘塔是它的招牌。2016 年高架新站啟用後，舊站月台停放退役車廂，成了台中車站鐵道文化園區。",
+ "參山國家風景區管理處","https://www.trimt-nsa.gov.tw/en/tour/2340/","stationclock"],
+["miyahara","宮原眼科",1927,"中","困難",["宮原眼科","林百貨","西門紅樓","台中車站"],"運河旁的紅磚眼科診所",
+ ["兩層紅磚樓拱形窗，旁邊流著小運河","進出的人穿和服與西裝，門口停滿腳踏車","拱窗玻璃反光，門廊下站著穿白袍的人"],
+ [["紅磚拱窗",46,42],["進出的人",72,74],["門廊白袍",52,66]],
+ "宮原眼科 1927 年由日本眼科醫師宮原武熊興建，是日治時期台中規模最大的眼科診所；戰後改作台中衛生院。老屋修復後保留紅磚立面，如今是賣冰淇淋與糕點的名店。",
+ "參山國家風景區管理處","https://www.trimt-nsa.gov.tw/en/tour/2340/","clinic"],
+["roundhouse","彰化扇形車庫",1922,"中","困難",["彰化扇形車庫","台中車站","阿里山鐵路","台東舊站"],"扇形車庫與轉盤上的蒸汽火車頭",
+ ["車庫像展開的扇子，軌道從轉盤放射出去","蒸汽火車頭一排停在扇面裡，煙囪朝外","工人穿連身工作服，轉盤邊有人推著把手"],
+ [["扇形車庫",50,44],["火車頭",34,66],["工人",72,76]],
+ "彰化扇形車庫 1922 年 10 月隨海岸線通車啟用，起初只有 6 股軌道，1933 年擴增為今日的 12 股。它是台灣僅存的扇形車庫，2022 年升格國定古蹟。",
+ "彰化市公所","https://www.changhua.gov.tw/RowContent/61","roundhouse"],
+["buddha","八卦山大佛",1961,"中","簡單",["八卦山大佛","圓山大飯店","太魯閣牌樓","鹿港老街"],"山丘上俯瞰市區的巨大坐佛",
+ ["黑色巨佛盤坐在蓮花座上，俯瞰整座城市","山下圓頭巴士與機車沿路行駛","佛身表面平整，基座旁空地露出泥土"],
+ [["巨佛",52,34],["山下車輛",32,82],["周邊設施",74,62]],
+ "八卦山大佛 1961 年竣工，連蓮花座高約 23 公尺，以鋼筋水泥塑建，落成時為東南亞第一大佛。2002 年登錄為歷史建築，是彰化最醒目的地標。",
+ "彰化縣政府","https://www.chcg.gov.tw/ch2/newsdetail.aspx?bull_id=380410","buddha"],
+["sunmoon","日月潭",1934,"中","簡單",["日月潭","淡水老街","池上車站","阿里山鐵路"],"群山環抱的湖面與小島",
+ ["寬闊湖面中央有一座小島，群山環抱","岸邊混凝土堰堤與閘門沿湖排開","木船與小汽艇在湖面，遊客穿襯衫洋裝"],
+ [["湖中小島",50,52],["水壩設施",26,68],["木船遊客",72,76]],
+ "日月潭水力發電工程 1919 年由台灣電力株式會社推動，加高堰堤把天然湖泊變成貯水湖；第一發電所 1934 年完成，是當時亞洲最大、世界第七大的水力發電廠。",
+ "日月潭國家風景區管理處","https://www.sunmoonlake.gov.tw/en/guides/ArticlesText?a=35","lake"],
+["alishan","阿里山鐵路",1914,"南","困難",["阿里山鐵路","彰化扇形車庫","九份山城","檜意森活村"],"運送巨木的山地小火車",
+ ["窄軌小火車拖著比車身還粗的紅檜巨木","軌道沿著山壁盤旋，兩旁巨木參天","貨車廂載著原木，沒有載客車廂的窗排"],
+ [["紅檜巨木",46,60],["山壁軌道",70,34],["運材車廂",28,72]],
+ "阿里山森林鐵路 1912 年嘉義至二萬平通車，1914 年延伸到沼平，本線全長 71.9 公里就此完成，專為運送紅檜巨木而建；1918 年才開始附掛客車載運沿線居民。",
+ "林業及自然保育署嘉義分署","https://chiayi.forest.gov.tw/0000643","forest"],
+["confucian","台南孔廟",1917,"南","困難",["台南孔廟","艋舺龍山寺","台南赤崁樓","鹿港老街"],"紅牆廟宇與半月形泮池",
+ ["紅牆與半月形泮池，閩式大殿屋脊高翹","庭院裡學生穿制服，也有穿和服的人","大殿門前石階與匾額，香爐煙氣裊裊"],
+ [["紅牆大殿",52,40],["庭院學生",34,72],["泮池",70,80]],
+ "台南孔廟 1665 年創建，是台灣第一座孔子廟，有「全臺首學」之稱。日治初期曾在此設立公學校，1917 年以解體修護方式重建大成殿、明倫堂等建築，奠定今日格局。",
+ "內政部臺灣宗教文化地圖","https://taiwangods.moi.gov.tw/html/Cultural/3_0011.aspx?i=107","confucian"],
+["anping","安平古堡",1975,"南","中等",["安平古堡","台南赤崁樓","旗津燈塔","淡水老街"],"老城牆上的白色尖頂瞭望塔",
+ ["白色尖頂瞭望塔站在斑駁紅磚城牆上","塔身漆面潔白，與底下粗糙老牆對比鮮明","遊客穿喇叭褲，偉士牌機車停在牆邊"],
+ [["白色瞭望塔",52,34],["老城牆",38,66],["遊客與機車",72,80]],
+ "安平古堡前身是荷蘭人 1624 年起建的熱蘭遮城。大家最熟悉的白色瞭望塔其實不是荷蘭人蓋的，而是 1975 年才建的；真正的荷蘭城牆只剩殘段，靜靜躺在塔下。",
+ "Inside Tainan","https://insidetainan.com/things-to-do/japanese-era/","fort"],
+["hayashi","林百貨",1932,"南","中等",["林百貨","宮原眼科","中華商場","西門紅樓"],"街角五層樓百貨公司與人潮",
+ ["五層樓建築站在街角，比周邊街屋高出一大截","人潮穿洋裝與西裝，擠在騎樓入口","屋頂有小神社與石燈籠"],
+ [["五層樓百貨",50,40],["騎樓人潮",34,78],["屋頂神社",62,18]],
+ "林百貨 1932 年 12 月開幕，由梅澤捨次郎設計，是台灣第二家大型百貨、也是南台灣最大的現代百貨，設有電梯，頂樓還有神社。修復後 2014 年以文創百貨重新開幕。",
+ "Inside Tainan","https://insidetainan.com/things-to-do/japanese-era/","dept"],
+["kaohsiung","高雄港",1975,"南","中等",["高雄港","基隆港","花蓮港","駁二藝術特區"],"貨櫃碼頭、橋式起重機與貨櫃船",
+ ["橋式起重機把貨櫃吊上大型貨櫃船","碼頭邊方頭卡車與轎車，車身線條硬朗","對岸山丘上燈塔與工廠煙囪並立"],
+ [["橋式起重機",54,38],["碼頭車輛",30,80],["燈塔與煙囪",78,30]],
+ "高雄港 1908 年展開第一期築港工程；1969 年第二港口開始興建，1975 年完工啟用，旗津從此成為真正的島。貨櫃裝卸量逐年上升，高雄港迎來新一波擴建。",
+ "高雄市政府・TAKAO 樂高雄","https://takao.kcg.gov.tw/article/1664","portcrane"],
+["pier2","駁二藝術特區",2002,"南","中等",["駁二藝術特區","高雄港","中華商場","檜意森活村"],"彩繪壁畫的港邊舊倉庫",
+ ["港邊倉庫外牆畫滿鮮豔的抽象壁畫","年輕人穿休閒服騎腳踏車，背著相機看展","倉庫後方是港區水面與起重機"],
+ [["倉庫壁畫",46,46],["年輕遊客",68,76],["港區起重機",24,30]],
+ "駁二倉庫建於 1973 年，原是港口儲貨倉庫。2000 年市府尋找國慶煙火場地時意外發現這片閒置空間，藝文人士 2001 年成立協會推動整建，2002 年完工，駁二藝術特區就此誕生。",
+ "維基百科・駁二藝術特區","https://zh.wikipedia.org/wiki/%E9%A7%81%E4%BA%8C%E8%97%9D%E8%A1%93%E7%89%B9%E5%8D%80","warehouse"],
+["cijin","旗津燈塔",1918,"南","困難",["旗津燈塔","安平古堡","基隆港","淡水老街"],"山丘上的白色八角燈塔與港灣",
+ ["白色八角形磚塔，塔頂是黑色燈室","塔旁白色辦公室拱窗整齊","山下港灣裡蒸汽船進出，煙囪冒煙"],
+ [["八角燈塔",52,34],["守塔人辦公室",34,62],["港灣蒸汽船",72,78]],
+ "旗津燈塔 1883 年由英國技師築造，是台灣本島第二座燈塔；日治時期擴建高雄港，1916 年著手重建、1918 年完工，成為今天的八角形白塔，現列市定古蹟。",
+ "高雄市政府・TAKAO 樂高雄","https://takao.kcg.gov.tw/article/1664","lighthouse"],
+["hinoki","檜意森活村",1914,"南","困難",["檜意森活村","阿里山鐵路","剝皮寮","宮原眼科"],"日式木造宿舍群與檜木堆",
+ ["黑瓦木造宿舍一整排，巷道安靜整齊","路邊堆著檜木原木，木紋清楚","窄軌鐵路從宿舍旁經過，枕木排向遠方"],
+ [["木造宿舍",42,48],["檜木原木",68,74],["森林鐵路",24,80]],
+ "1914 年阿里山森林鐵路通車後，嘉義建造營林局宿舍群「檜町」，供林業職員與眷屬居住，建材多用紅檜與福州杉。修復後 2014 年以檜意森活村之名正式營運，是全台首座森林文創園區。",
+ "檜意森活村","https://hinokivillage.lakeshore.com.tw/about/history","dorm"],
+["hualien","花蓮港",1939,"東","困難",["花蓮港","基隆港","高雄港","台東舊站"],"山海之間的陸掘式港灣與慶祝人潮",
+ ["港灣從陸地向內挖出，背後高山陡立","蒸汽船停靠碼頭，岸邊人群提著燈籠","人們穿襯衫與洋裝，港外就是大海"],
+ [["陸掘港灣",48,48],["蒸汽船碼頭",66,62],["慶祝人潮",32,80]],
+ "花蓮港採罕見的「陸掘式」設計，直接在陸地上挖出深水港灣，1931 年開工、1939 年 10 月第一期工程竣工開港，基隆—花蓮定期航線同時啟航，居民提燈遊行慶祝。",
+ "中央研究院臺灣史研究所檔案館","https://archives.ith.sinica.edu.tw/collections_con.php?no=376","portmountain"],
+["taroko","太魯閣牌樓",1960,"東","簡單",["太魯閣牌樓","八卦山大佛","圓山大飯店","阿里山鐵路"],"峽谷入口的宮殿式牌樓",
+ ["紅柱金瓦牌樓橫跨山間公路，匾額大字醒目","牌樓下巴士與轎車車身圓潤，車頭燈外露","兩旁峽谷陡峭，溪水在谷底奔流"],
+ [["宮殿式牌樓",50,42],["牌樓下車輛",42,76],["峽谷溪流",76,34]],
+ "太魯閣牌樓建於 1960 年，隨著 5 月 9 日中部橫貫公路通車而立，匾額「東西橫貫公路」六字出自書法家王壯為。它是進入太魯閣峽谷的門戶，2005 年登錄為歷史建築。",
+ "維基百科・太魯閣牌樓","https://zh.wikipedia.org/wiki/%E5%A4%AA%E9%AD%AF%E9%96%A3%E7%89%8C%E6%A8%93","arch"],
+["taitung","台東舊站",1922,"東","困難",["台東舊站","池上車站","花蓮港","新竹火車站"],"甘蔗田與椰子樹旁的木造車站",
+ ["木造小站房，月台上旅客提著包袱皮箱","站外是甘蔗田與椰子樹，遠山連綿","蒸汽火車進站，軌道在站後收束"],
+ [["木造站房",46,50],["甘蔗田與椰子樹",24,76],["蒸汽火車",70,64]],
+ "台東舊站前身是 1919 年設立的卑南停車場，1922 年台灣總督府收購私營鐵道，改稱臺東驛，成為台東線端點。2001 年廢止後轉型為台東鐵道藝術村。",
+ "維基百科・臺東舊站","https://zh.wikipedia.org/wiki/%E8%87%BA%E6%9D%B1%E8%88%8A%E7%AB%99","woodstation"],
+["chishang","池上車站",1926,"東","困難",["池上車站","台東舊站","日月潭","鹿港老街"],"稻田縱谷間的小車站與蒸汽火車",
+ ["小站房立在稻田邊，兩側山脈夾著平原","農民戴斗笠在田裡彎腰，蒸汽火車通過","筆直小路旁有一棵孤樹，電線桿沿路延伸"],
+ [["稻田小站",44,54],["斗笠農民",66,76],["鄉間孤樹",26,82]],
+ "1926 年 3 月 25 日公埔—池上段開通，花蓮到台東的台東線全線通車。車站所在的縱谷平原盛產稻米，池上從此成為東部米鄉的門戶。",
+ "維基百科・臺東線","https://zh.wikipedia.org/wiki/%E8%87%BA%E6%9D%B1%E7%B7%9A","ricestation"],
+["bopiliao","剝皮寮",2009,"北","困難",["剝皮寮","迪化街","三峽老街","艋舺龍山寺"],"修復後紅磚街屋與紅燈籠巷道",
+ ["窄巷微彎，紅磚拱廊街屋牆面平整","遊客拿小相機拍照，穿休閒服與運動鞋","巷子盡頭露出高樓玻璃帷幕"],
+ [["紅磚拱廊",44,50],["拍照遊客",66,74],["玻璃高樓",80,28]],
+ "剝皮寮是清代就形成的艋舺老街。日治市區改正後退居巷內，又因劃為學校預定地長年限制改建，反而保存了完整街屋；市府修復後 2009 年全區開放，成為歷史街區。",
+ "贊贊小屋・剝皮寮歷史街區","https://zanzan.tw/archives/a00309","alley"],
+["beitou","北投溫泉博物館",1913,"北","中等",["北投溫泉博物館","士林夜市","淡水老街","西門紅樓"],"溪畔溫泉浴場與蒸氣",
+ ["一樓磚造拱窗、二樓木造的兩層樓浴場","溪邊溫泉冒著蒸氣，浴客提毛巾進出","背後山丘綠意盎然，溪水從浴場旁流過"],
+ [["兩層樓浴場",48,44],["溫泉蒸氣",30,74],["背後山丘",74,28]],
+ "北投公共浴場建於 1913 年，仿日本伊豆山溫泉興建，是當時規模最大、最華麗的公共浴場。1998 年整修為北投溫泉博物館重新開館，現為市定古蹟。",
+ "維基百科・北投溫泉博物館","https://zh.wikipedia.org/wiki/%E5%8C%97%E6%8A%95%E6%BA%AB%E6%B3%89%E5%8D%9A%E7%89%A9%E9%A4%A8","onsen"],
+["shilin","士林夜市",1915,"北","簡單",["士林夜市","中華商場","迪化街","北投溫泉博物館"],"媽祖廟對面的紅磚市場與夜晚攤位",
+ ["長條紅磚市場建築，對面是媽祖廟屋脊","天色漸暗，小吃攤燈籠一盞盞亮起","攤販與顧客穿長衫與襯衫，腳踏車與手推車並排"],
+ [["紅磚市場",44,46],["小吃攤燈籠",66,76],["攤販與顧客",28,80]],
+ "士林市場 1909 年設立於慈諴宮前，1913 年興建紅磚公有市場、1915 年啟用；白天賣蔬果魚肉，夜晚聚集小吃攤，催生了士林夜市。市場建築 1998 年列為市定古蹟。",
+ "維基百科・士林公有市場","https://zh.wikipedia.org/wiki/%E5%A3%AB%E6%9E%97%E5%85%AC%E6%9C%89%E5%B8%82%E5%A0%B4","market"],
+["presidential","總統府",1919,"北","簡單",["總統府","台中車站","圓山大飯店","台北車站"],"紅白相間的宏偉官廳與中央高塔",
+ ["紅白橫帶的宏偉建築，中央高塔聳立","門前大道空曠，一輛轎車停在廣場邊","穿西裝的人進出，街道兩旁棕櫚成列"],
+ [["中央高塔",52,38],["門前大道",34,80],["官員與棕櫚",72,70]],
+ "這棟建築 1912 年動工、1919 年 3 月完成，原是台灣總督府，中央塔樓曾是台北盆地最高建築。1950 年成為總統府，1998 年指定為國定古蹟。",
+ "總統府","https://english.president.gov.tw/Page/45","presidential"],
+["daxi","大溪老街",1919,"北","中等",["大溪老街","三峽老街","迪化街","鹿港老街"],"雕龍畫鳳的巴洛克牌樓街屋",
+ ["牌樓立面雕著龍鳳花鳥，卻配著羅馬柱","手推車載著茶箱與木桶，街後是河流青山","街屋立面浮雕鮮明，家家圖案不同"],
+ [["牌樓立面",46,42],["手推車貨物",30,76],["街屋立面",68,58]],
+ "大溪靠大漢溪河運繁榮，1919 年左右市區改正拓寬街道，居民在街屋立面加上巴洛克式牌樓，融合剪黏、交趾燒與吉祥浮雕，形成和平路、中山路一帶獨特的老街風貌。",
+ "交通部觀光署","https://www.tad.gov.tw/m1.aspx?id=2488&sNo=0001107","baroque2"],
+["hsinchu","新竹火車站",1913,"北","困難",["新竹火車站","台中車站","台北車站","台東舊站"],"陡斜屋頂與鐘塔的紅磚車站",
+ ["紅磚站體有陡斜屋頂與中央鐘塔","拱門裝飾繁複，窗框帶尖拱線條","站前人力車排班，旅客提著皮箱包袱"],
+ [["馬薩屋頂鐘塔",52,36],["拱門裝飾",38,58],["人力車與旅客",70,80]],
+ "新竹火車站 1913 年 3 月 31 日完成，由松崎萬長設計，融合巴洛克與德式哥德風格，鐘塔是市區地標。它是台灣最古老的現役站房，1998 年指定為古蹟。",
+ "國家文化記憶庫","https://tcmb.culture.tw/zh-tw/detail?id=19980623000001&indexCode=BOCH_CountryCulture_11","stationgothic"],
+["sanxia","三峽老街",1916,"北","困難",["三峽老街","大溪老街","剝皮寮","迪化街"],"紅磚拱廊老街與晾曬的藍布",
+ ["連綿的紅磚拱廊騎樓，牌樓山牆華麗","店門口晾著靛藍染布，布面隨風垂落","手推車載著茶箱，商人穿長衫站在騎樓下"],
+ [["紅磚拱廊",44,48],["靛藍染布",64,70],["手推車商人",30,80]],
+ "三峽老街 18 世紀中葉形成，靠染布、茶葉與樟腦繁榮，1895 年曾遭焚毀重建。1916 年市區改正，住民自費把街屋改成仿歐風巴洛克立面與紅磚拱廊，保留至今。",
+ "國家文化記憶庫線上策展","https://curation.culture.tw/curation/public?id=5624","arcade"]
+];
+var Q = QUESTIONS.map(function(a){
+  return {id:a[0],name:a[1],year:a[2],region:a[3],diff:a[4],options:a[5],alt:a[6],clues:a[7],
+    hotspots:a[8].map(function(h){return{label:h[0],x:h[1],y:h[2]};}),
+    story:a[9],srcLabel:a[10],srcUrl:a[11],scene:a[12]};
+});
+var QBY={}; Q.forEach(function(q){QBY[q.id]=q;});
+var REGIONS=[["北","北部",17],["中","中部",6],["南","南部",9],["東","東部",4]];
+
+/* ===== 原創 SVG 水彩感場景（依地標造型參數化，36 題各不同） ===== */
+var _uid=0;
+function sceneSVG(q, opts){
+  opts=opts||{}; var u="s"+(++_uid);
+  var year=q?q.year:1930, type=q?q.scene:"hero";
+  var old = year<1945, mid = year<1980;
+  var sky1= old?"#e9d3a3":(mid?"#ecd9ac":"#e3d9b8"), sky2= old?"#d9b878":(mid?"#dcc084":"#cdbb8e");
+  if(type==="tower101"||type==="market"){ sky1="#4a3a52"; sky2="#7a4a3a"; }
+  var ink="#4a3421", red="#9c3a2e", brick="#a85a3c", brickD="#8a4630", cream="#f0e0bc", roof="#5d4a33",
+      gold="#c9973f", green="#6d7d4a", greenD="#4f6138", water="#7d968b", grey="#8d8574", white="#f6efdc", black="#33261a";
+  function r(x,y,w,h,f,rx){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(rx?' rx="'+rx+'"':'')+'/>';}
+  function p(d,f,o){return '<path d="'+d+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';}
+  function c(cx,cy,rr,f,o){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';}
+  function ln(x1,y1,x2,y2,s,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+s+'" stroke-width="'+(w||2)+'" stroke-linecap="round"/>';}
+  function person(x,y,s,col){return c(x,y-14*s,4.5*s,ink)+p("M"+(x-5*s)+" "+(y+12*s)+" L"+(x-3*s)+" "+(y-9*s)+" L"+(x+3*s)+" "+(y-9*s)+" L"+(x+5*s)+" "+(y+12*s)+" Z",col||ink);}
+  function peopleRow(xs,y,s,cols){return xs.map(function(x,i){return person(x,y+(i%2)*4,s,cols[i%cols.length]);}).join("");}
+  function lantern(x,y,s){return ln(x,y-16*s,x,y-6*s,ink,1.5)+'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(7*s)+'" ry="'+(9*s)+'" fill="#c23b2a"/>'+ln(x,y+9*s,x,y+14*s,gold,2);}
+  function tree(x,y,s){return r(x-2*s,y-16*s,4*s,18*s,"#5d4230")+c(x,y-26*s,15*s,green,.9)+c(x-11*s,y-18*s,10*s,greenD,.85)+c(x+11*s,y-18*s,10*s,green,.85);}
+  function archRow(x,y,n,w,h,gap,f){var s="";for(var i=0;i<n;i++){var ax=x+i*(w+gap);s+=p("M"+ax+" "+(y+h)+" L"+ax+" "+(y+w/2)+" Q"+(ax+w/2)+" "+(y-w/2)+" "+(ax+w)+" "+(y+w/2)+" L"+(ax+w)+" "+(y+h)+" Z",f);}return s;}
+  function winRow(x,y,n,w,h,gap,f){var s="";for(var i=0;i<n;i++)s+=r(x+i*(w+gap),y,w,h,f,1);return s;}
+  function templeRoof(x,y,w,h,f){return p("M"+(x-8)+" "+y+" Q"+(x+w/2)+" "+(y-h*1.7)+" "+(x+w+8)+" "+y+" L"+(x+w-6)+" "+(y+7)+" L"+(x+6)+" "+(y+7)+" Z",f)
+    +p("M"+(x-8)+" "+y+" q-10 -12 -4 -18 q8 8 12 12 Z",f)+p("M"+(x+w+8)+" "+y+" q10 -12 4 -18 q-8 8 -12 12 Z",f);}
+  function train(x,y,s,smoke){var t=r(x,y-22*s,64*s,20*s,black,3)+r(x+44*s,y-36*s,20*s,16*s,black,2)+r(x+6*s,y-34*s,8*s,13*s,black)
+    +c(x+14*s,y+2*s,7*s,black)+c(x+34*s,y+2*s,7*s,black)+c(x+54*s,y+2*s,7*s,black)+r(x-8*s,y-14*s,9*s,12*s,black);
+    if(smoke)t+=c(x+10*s,y-46*s,7*s,"#efe6d2",.85)+c(x+22*s,y-58*s,10*s,"#efe6d2",.7)+c(x+38*s,y-70*s,13*s,"#efe6d2",.5);
+    return t;}
+  function car(x,y,s,col,round){return p("M"+x+" "+y+" l"+(6*s)+" "+(-11*s)+" h"+(26*s)+" l"+(9*s)+" "+(11*s)+" Z",col||"#6d5a40")
+    +r(x-4*s,y,50*s,11*s,col||"#6d5a40",round?5*s:2*s)+c(x+8*s,y+12*s,6*s,black)+c(x+36*s,y+12*s,6*s,black)
+    +r(x+11*s,y-9*s,9*s,8*s,cream)+r(x+23*s,y-9*s,8*s,8*s,cream);}
+  function bike(x,y,s){return c(x,y,8*s,"none")+ '<circle cx="'+x+'" cy="'+y+'" r="'+(8*s)+'" fill="none" stroke="'+ink+'" stroke-width="2"/>'
+    +'<circle cx="'+(x+22*s)+'" cy="'+y+'" r="'+(8*s)+'" fill="none" stroke="'+ink+'" stroke-width="2"/>'
+    +ln(x,y,x+10*s,y-11*s,ink,2)+ln(x+10*s,y-11*s,x+22*s,y,ink,2)+ln(x+10*s,y-11*s,x+18*s,y-14*s,ink,2);}
+  function boat(x,y,s,hull){return p("M"+x+" "+y+" h"+(70*s)+" l"+(-12*s)+" "+(14*s)+" h"+(-46*s)+" Z",hull||"#5d4230")
+    +r(x+24*s,y-16*s,22*s,16*s,cream)+r(x+30*s,y-30*s,7*s,15*s,black)+c(x+40*s,y-38*s,6*s,"#efe6d2",.7);}
+  function crane(x,y,s){return ln(x,y,x,y-95*s,"#5a4a38",5*s)+ln(x,y-95*s,x+78*s,y-95*s,"#5a4a38",5*s)+ln(x,y-95*s,x-34*s,y-95*s,"#5a4a38",4*s)
+    +ln(x+58*s,y-95*s,x+58*s,y-58*s,ink,2)+r(x+44*s,y-58*s,28*s,16*s,"#b06a35")+ln(x,y,x+40*s,y-95*s,"#5a4a38",2.5*s);}
+  function containers(x,y,rows){var cols=["#a85a3c","#6d7d4a","#7d6a8a","#b07d2b","#5d7d8a"],s="";
+    for(var j=0;j<rows;j++)for(var i=0;i<4-j;i++)s+=r(x+i*34+j*8,y-j*17,32,15,cols[(i+j)%5],1);return s;}
+  function pole(x,y,h){return ln(x,y,x,y-h,"#5d4230",3)+ln(x-11,y-h+8,x+11,y-h+8,"#5d4230",2.5);}
+  function mountains(f1,f2){return p("M0 190 L70 105 L140 165 L215 90 L300 160 L400 100 L400 300 L0 300 Z",f1,.55)
+    +p("M0 225 L90 150 L180 205 L270 140 L400 205 L400 300 L0 300 Z",f2,.7);}
+  function ground(f){return r(0,238,400,62,f||"#c9a86a")+p("M0 238 Q200 226 400 238 L400 300 L0 300 Z",f||"#c9a86a");}
+  function waterBand(y,h){var s=r(0,y,400,h,water);for(var i=0;i<9;i++)s+=ln(18+i*44,y+12+(i%3)*11,44+i*44,y+12+(i%3)*11,"#e8e0c8",2);return s;}
+  function streetHouse(x,y,w,h,f,roofF){return r(x,y,w,h,f)+p("M"+(x-4)+" "+y+" L"+(x+w/2)+" "+(y-20)+" L"+(x+w+4)+" "+y+" Z",roofF||roof)
+    +archRow(x+8,y+h-42,Math.max(2,Math.floor(w/26)),15,42,9,ink);}
+  var B=""; /* 主體 */
+  switch(type){
+  case "hero":
+    B=mountains(greenD,green)+templeRoof(150,150,110,26,red)+r(162,157,86,58,cream)+archRow(172,180,3,18,35,12,ink)
+      +streetHouse(38,190,74,52,brick)+streetHouse(292,192,72,50,"#c9a86a")
+      +lantern(128,205,1)+lantern(282,205,1)+ground("#bfa066")+peopleRow([90,150,215,300],262,1,[ink,red,greenD])+tree(28,244,1.1)+tree(376,246,1);
+    break;
+  case "octagon": /* 西門紅樓：八角堂 */
+    B=mountains(greenD,green)+ground()
+      +p("M150 92 L250 92 L282 128 L282 212 L118 212 L118 128 Z",brick)
+      +p("M138 92 L262 92 L246 66 L154 66 Z",brickD)+p("M186 66 L214 66 L206 44 L194 44 Z",roof)
+      +archRow(132,118,5,18,34,9,cream)+archRow(132,168,5,18,40,9,ink)
+      +r(112,208,176,8,brickD)+pole(52,240,86)+pole(348,240,86)
+      +peopleRow([70,96,310,336],258,1,[ink,red,greenD,"#5d4a7a"])
+      +c(288,252,13,"none")+'<circle cx="288" cy="252" r="13" fill="none" stroke="'+ink+'" stroke-width="3"/>'
+      +ln(288,252,318,232,ink,3)+r(306,222,30,16,red,3)+bike(56,262,.8);
+    break;
+  case "temple": /* 龍山寺 */
+    B=ground()+r(70,120,260,118,cream)+templeRoof(60,122,280,34,"#7a4a2e")
+      +templeRoof(140,84,120,24,red)+r(168,92,64,30,cream)
+      +c(110,108,7,gold)+c(200,66,8,gold)+c(290,108,7,gold)
+      +r(138,150,16,88,grey)+r(246,150,16,88,grey)
+      +p("M138 190 q16 -18 16 0 q-16 14 -16 0 M246 190 q16 -18 16 0 q-16 14 -16 0",greenD)
+      +archRow(168,168,3,20,70,8,ink)+lantern(96,168,1.1)+lantern(304,168,1.1)
+      +peopleRow([86,120,282,318],262,1.05,[red,ink,greenD,"#5d4a7a"])+bike(344,266,.75);
+    break;
+  case "covered": /* 鹿港不見天街 */
+    B=r(0,0,400,300,"#e6cf9e")+p("M30 300 L128 118 L272 118 L370 300 Z","#d9bd85")
+      +p("M96 92 L304 92 L272 118 L128 118 Z",roof)+r(96,84,208,10,roof)
+      +p("M30 300 L128 118 L168 118 L118 300 Z",brick)+p("M370 300 L272 118 L232 118 L282 300 Z","#b06a45")
+      +archRow(66,196,2,20,58,16,ink)+archRow(300,196,2,20,58,16,ink)
+      +lantern(168,140,.9)+lantern(200,132,1)+lantern(232,140,.9)
+      +peopleRow([168,206,244],258,1.1,[ink,red,greenD])
+      +ln(150,238,138,214,ink,3)+r(124,206,28,14,gold,2)+r(252,232,34,20,"#7d9bb0");
+    break;
+  case "mountaintown": /* 九份 */
+    B=p("M0 300 L0 120 L150 40 L400 90 L400 300 Z",greenD,.8)+p("M250 60 L400 40 L400 120 L300 130 Z",water,.8)
+      +ln(210,66,368,120,ink,2)+ln(210,80,368,134,ink,2)+r(282,88,20,15,black,2)+r(330,106,20,15,black,2)
+      +streetHouse(36,150,66,54,brick)+streetHouse(118,120,60,50,"#c9a86a")+streetHouse(196,152,64,52,brick)
+      +streetHouse(80,208,70,54,"#b98a52")+streetHouse(236,212,72,52,brick)
+      +p("M150 300 L196 180 L222 180 L196 300 Z",grey)+lantern(150,196,1)+lantern(238,196,1)+lantern(196,158,.9)
+      +peopleRow([168,206],272,1,[ink,red]);
+    break;
+  case "stationmodern": /* 台北車站1941 */
+    B=mountains(greenD,green)+train(28,128,.85,true)+ground("#c2a878")
+      +r(96,118,218,104,cream)+r(96,118,218,14,grey)+winRow(112,146,7,20,16,8,"#5d6a72")+winRow(112,176,7,20,16,8,"#5d6a72")
+      +r(186,196,38,26,ink)+r(96,214,218,8,grey)
+      +car(238,252,.95,"#5d4a38",true)+car(120,256,.85,"#7a5a3a",true)
+      +peopleRow([180,222,316],262,1,[ink,red,greenD]);
+    break;
+  case "castle": /* 赤崁樓 */
+    B=ground("#cbb27c")+p("M96 222 L110 140 L292 140 L306 222 Z",brickD)+winRow(140,168,4,16,22,22,ink)
+      +r(150,96,104,46,cream)+templeRoof(140,98,124,26,red)+templeRoof(168,72,68,18,red)+r(184,78,36,18,cream)
+      +archRow(164,112,3,16,30,10,ink)
+      +[0,1,2].map(function(i){var x=92+i*52;return '<ellipse cx="'+x+'" cy="252" rx="17" ry="10" fill="'+grey+'"/>'+r(x-9,220,18,26,cream)+ln(x-6,228,x+6,228,ink,1.5)+ln(x-6,236,x+6,236,ink,1.5);}).join("")
+      +peopleRow([268,306],260,1,[red,greenD])+bike(338,264,.8)+tree(44,246,1);
+    break;
+  case "mall": /* 中華商場 */
+    B=ground("#bfa878")+ln(0,244,400,244,ink,3)+ln(0,252,400,252,ink,3)
+      +[0,1,2,3,4,5,6,7].map(function(i){var x=18+i*46;return r(x,110,42,108,i%2?"#d9c49a":cream)+winRow(x+6,124,2,12,14,6,"#5d6a72")+winRow(x+6,150,2,12,14,6,"#5d6a72")+archRow(x+8,186,1,24,32,0,ink);}).join("")
+      +r(196,64,150,30,"#3a2c4a",4)+'<text x="271" y="87" font-size="21" fill="#ffd76a" text-anchor="middle" font-family="serif" font-weight="bold">商 場</text>'
+      +ln(230,94,230,110,ink,3)+ln(312,94,312,110,ink,3)
+      +car(66,258,.8,"#7a5a3a",true)+bike(300,268,.8)+peopleRow([180,226],266,.95,[red,ink]);
+    break;
+  case "baroque": case "baroque2": /* 迪化街/大溪 */
+    B=ground()+[0,1,2,3].map(function(i){var x=22+i*92,f=[brick,"#c9a86a","#b98a52",brick][i];
+      return r(x,104,84,128,f)+p("M"+x+" 104 q42 -34 84 0 l0 12 l-84 0 Z",f)
+      +c(x+42,88,11,cream)+archRow(x+12,128,2,20,34,14,cream)+archRow(x+10,190,2,24,42,12,ink)
+      +(type==="baroque2"?c(x+42,150,13,gold)+p("M"+(x+30)+" 150 q12 -14 24 0 q-12 10 -24 0",red):r(x+14,168,56,10,red));}).join("")
+      +(type==="baroque"?templeRoof(316,86,76,20,red):p("M0 96 Q120 60 400 84 L400 0 L0 0 Z",green,.35))
+      +peopleRow([70,150,250,330],262,1,[ink,red,greenD,"#5d4a7a"])+bike(196,268,.8)
+      +r(108,238,40,18,gold,2)+r(268,238,40,18,"#a85a3c",2);
+    break;
+  case "palace": /* 圓山 */
+    B=mountains(greenD,green)+p("M60 240 L150 150 L260 150 L350 240 Z",greenD,.85)
+      +r(128,84,154,74,red)+[0,1,2].map(function(i){return templeRoof(118+i*16,88-i*24,174-i*32,20,gold);}).join("")
+      +winRow(142,104,6,13,18,9,cream)+winRow(142,132,6,13,18,9,cream)
+      +waterBand(248,52)+r(0,240,400,10,grey)+car(96,222,.8,"#5d4a38",false)+car(250,222,.8,cream,false)
+      +peopleRow([330],262,.9,[ink]);
+    break;
+  case "rivertown": /* 淡水 */
+    B=p("M0 150 Q130 84 260 128 Q340 152 400 128 L400 300 L0 300 Z",green,.55)
+      +p("M40 128 L64 84 L112 84 L128 128 Z",brick)+p("M58 84 L118 84 L104 62 L72 62 Z",brickD)+winRow(72,96,2,12,16,10,ink)
+      +[0,1,2,3].map(function(i){return streetHouse(140+i*62,168-(i%2)*8,56,48,[brick,"#c9a86a","#b98a52",cream][i]);}).join("")
+      +waterBand(232,68)+boat(226,238,.9)+boat(60,252,.7,"#7a4a2e")
+      +peopleRow([170,320],226,.9,[red,ink])+bike(356,228,.7);
+    break;
+  case "port": case "portcrane": /* 基隆/高雄港 */
+    B=p("M0 200 L0 70 L110 130 L150 200 Z",greenD,.8)+p("M400 200 L400 60 L300 130 L262 200 Z",green,.8)
+      +waterBand(196,64)+boat(150,196,1.5,"#4a3a2c")+r(196,158,44,26,cream)
+      +crane(96,232,1)+crane(300,232,.9)+containers(28,238,3)+containers(292,242,2)
+      +r(0,232,400,68,"#bfa878")
+      +(type==="port"?templeRoof(300,238,84,16,red)+lantern(322,262,.9)+lantern(356,262,.9)+peopleRow([300,338,372],282,.9,[red,ink,greenD])
+                     :p("M336 128 L348 128 L352 84 L332 84 Z",white)+r(334,70,16,14,black)+r(372,96,10,64,grey)+c(377,86,8,"#efe6d2",.7)+car(120,262,.85,"#6d5a40",false));
+    break;
+  case "tower101":
+    B=r(0,0,400,300,"#46364e")+[40,90,320,362,140,268].map(function(x,i){return c(x,34+(i%3)*26,2.4,"#ffe9a8");}).join("")
+      +[0,1,2,3,4,5,6,7].map(function(i){var w=64-i*4.6,x=200-w/2,y=252-(i+1)*27;return p("M"+x+" "+(y+27)+" L"+(x+3)+" "+y+" L"+(x+w-3)+" "+y+" L"+(x+w)+" "+(y+27)+" Z",i%2?"#5d7d5a":"#6d8d62");}).join("")
+      +p("M196 36 L204 36 L201 8 L199 8 Z",gold)+c(200,10,4,"#ffe9a8")
+      +[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6;return ln(306,66,306+Math.cos(a)*40,66+Math.sin(a)*40,"#ffd76a",2.5);}).join("")
+      +[0,1,2,3,4,5,6,7].map(function(i){var a=i*Math.PI/4+.4;return ln(88,92,88+Math.cos(a)*28,92+Math.sin(a)*28,"#e08a7a",2.5);}).join("")
+      +r(0,252,400,48,"#2e2233")+winRow(24,226,4,16,22,10,"#ffd76a")+winRow(306,226,4,16,22,10,"#ffd76a")
+      +peopleRow([70,110,150,250,292,332],278,1,["#e8dcc0",red,gold,"#7d9bb0","#e8dcc0",green]);
+    break;
+  case "stationclock": case "stationgothic": /* 台中/新竹車站 */
+    B=mountains(greenD,green)+ground()
+      +r(58,150,284,82,brick)+r(58,168,284,9,white)+r(58,202,284,9,white)
+      +p("M48 150 L352 150 L322 122 L78 122 Z",roof)
+      +(type==="stationclock"
+        ? r(176,74,48,86,brick)+p("M168 78 L232 78 L214 44 L186 44 Z",roof)+c(200,100,15,white)+ln(200,100,200,89,ink,2.5)+ln(200,100,208,104,ink,2.5)
+        : r(178,66,44,92,brick)+p("M170 70 L230 70 L200 26 Z",roof)+c(200,96,13,white)+ln(200,96,200,86,ink,2.5)+ln(200,96,207,100,ink,2.5)+p("M186 140 q14 -20 28 0 l0 26 l-28 0 Z",cream))
+      +archRow(84,182,3,22,50,16,cream)+archRow(258,182,3,22,50,16,cream)+archRow(188,190,1,24,42,0,ink)
+      +train(268,238,.8,true)+peopleRow([96,140,320],264,1,[ink,red,greenD])+bike(196,268,.75);
+    break;
+  case "clinic": /* 宮原眼科 */
+    B=ground()+waterBand(248,52)+r(0,240,400,9,grey)
+      +r(104,96,196,138,brick)+p("M94 98 L310 98 L282 68 L122 68 Z",roof)
+      +archRow(126,118,4,24,42,16,cream)+archRow(126,178,4,24,52,16,ink)
+      +r(104,162,196,8,white)+tree(56,244,1.1)+tree(350,244,1)
+      +peopleRow([150,214,272],262,1,[white,ink,red])+bike(318,266,.75)+bike(84,266,.75);
+    break;
+  case "roundhouse": /* 扇形車庫 */
+    B=ground("#c2a878")+p("M52 210 A160 160 0 0 1 348 210 L292 210 A104 104 0 0 0 108 210 Z",brick)
+      +p("M44 212 A168 168 0 0 1 356 212 L348 196 A152 152 0 0 0 52 196 Z",roof)
+      +[0,1,2,3,4,5].map(function(i){var a=Math.PI*(0.12+i*0.152),x=200+Math.cos(a)*128,y=212-Math.sin(a)*128;
+        return '<g transform="rotate('+(-(a*180/Math.PI)+90)+' '+x+' '+y+')">'+r(x-15,y-20,30,42,black,3)+c(x,y-26,7,black)+'</g>';}).join("")
+      +c(200,238,34,grey)+c(200,238,26,"#a89a7c")+ln(200,238,140,218,ink,4)+train(168,240,.62,false)
+      +[0,1,2,3,4,5,6].map(function(i){var a=Math.PI*(0.08+i*0.14);return ln(200,238,200+Math.cos(a)*180,238-Math.sin(a)*150,ink,1.6);}).join("")
+      +peopleRow([292,326],268,1,["#4a5a6a",ink]);
+    break;
+  case "buddha":
+    B=p("M0 300 L0 210 Q200 150 400 210 L400 300 Z",greenD,.8)+ground("#bfa878")
+      +c(200,86,27,"#3a332c")+p("M200 108 q-44 6 -48 52 q-2 30 20 38 l56 0 q22 -8 20 -38 q-4 -46 -48 -52 Z","#3a332c")
+      +c(200,86,30,"none")+'<circle cx="200" cy="86" r="34" fill="none" stroke="'+gold+'" stroke-width="3" opacity=".65"/>'
+      +p("M128 214 q72 -26 144 0 q-10 22 -72 22 q-62 0 -72 -22 Z","#8a6a42")
+      +[0,1,2,3,4,5,6].map(function(i){return p("M"+(140+i*20)+" 216 q10 -18 20 0 q-10 8 -20 0 Z",gold);}).join("")
+      +winRow(30,252,4,20,24,8,cream)+winRow(300,252,4,20,24,8,cream)
+      +car(120,266,.8,"#7a5a3a",true)+peopleRow([262,300],272,.9,[red,ink])+tree(56,246,.9)+tree(348,246,.9);
+    break;
+  case "lake": /* 日月潭 */
+    B=mountains(greenD,green)+waterBand(168,132)
+      +p("M158 196 Q200 158 244 196 Q200 210 158 196 Z",greenD)+tree(200,190,.85)
+      +r(8,214,120,16,grey)+[0,1,2,3].map(function(i){return r(20+i*28,196,10,20,grey);}).join("")
+      +boat(262,232,.85)+boat(96,258,.65,"#7a4a2e")+peopleRow([300,332],252,.9,[red,cream]);
+    break;
+  case "forest": /* 阿里山 */
+    B=p("M0 300 L0 60 L170 0 L400 70 L400 300 Z",greenD,.85)
+      +[30,80,330,372].map(function(x){return r(x,120,11,150,"#5d4230")+p("M"+(x-26)+" 150 L"+(x+5)+" 60 L"+(x+37)+" 150 Z",greenD);}).join("")
+      +p("M0 252 Q140 214 260 236 Q340 250 400 232 L400 246 Q300 268 180 252 Q70 238 0 266 Z","#8a7350")
+      +ln(0,256,400,240,ink,2.5)
+      +r(118,196,86,30,black,4)+r(126,178,20,20,black,2)+c(136,232,10,black)+c(182,230,10,black)
+      +'<ellipse cx="252" cy="212" rx="52" ry="17" fill="#9a6a42"/><ellipse cx="302" cy="212" rx="13" ry="17" fill="#c9a06a"/>'
+      +c(302,212,8,"none")+'<circle cx="302" cy="212" r="8" fill="none" stroke="#8a6a42" stroke-width="2"/>'
+      +peopleRow([86,340],262,1,[ink,red]);
+    break;
+  case "confucian": /* 孔廟 */
+    B=ground("#cbb27c")+r(56,150,288,84,"#a83a2c")+templeRoof(46,152,308,34,roof)
+      +templeRoof(140,104,120,24,roof)+r(166,112,68,40,cream)+archRow(178,122,2,18,30,12,ink)
+      +archRow(92,178,2,22,56,18,ink)+archRow(262,178,2,22,56,18,ink)+archRow(188,176,1,26,58,0,ink)
+      +p("M238 300 A74 40 0 0 1 386 300 Z",water)+p("M14 300 A74 40 0 0 1 162 300 Z",water)
+      +peopleRow([120,168,226],262,1,["#3a4a6a",ink,red])+tree(36,244,1)+tree(368,244,1);
+    break;
+  case "fort": /* 安平古堡 */
+    B=ground()+p("M52 238 L78 158 L322 158 L348 238 Z",brickD)
+      +[0,1,2,3,4,5].map(function(i){return r(84+i*40,178+(i%2)*22,26,13,"#7a3c2a");}).join("")
+      +p("M176 158 L186 74 L214 74 L224 158 Z",white)+p("M172 76 L228 76 L200 34 Z",white)
+      +r(192,96,16,24,ink)+r(150,128,100,10,white)+ln(200,34,200,16,ink,2.5)+p("M200 16 l26 6 l-26 7 Z",red)
+      +peopleRow([96,300],262,1,[red,"#5d4a7a"])+bike(332,266,.8)+tree(40,248,1);
+    break;
+  case "dept": /* 林百貨 */
+    B=ground()+streetHouse(16,196,72,40,"#c9a86a")+streetHouse(316,196,72,40,brick)
+      +r(122,74,156,162,"#d9c49a")+r(122,74,156,12,brickD)
+      +[0,1,2,3,4].map(function(i){return winRow(136,96+i*27,5,16,18,11,"#5d6a72");}).join("")
+      +archRow(138,196,3,26,40,16,ink)+r(238,44,34,30,cream)+templeRoof(232,46,46,12,red)+lantern(196,58,.7)
+      +peopleRow([70,110,300,338],264,1,[red,ink,greenD,"#5d4a7a"])+bike(178,270,.75);
+    break;
+  case "warehouse": /* 駁二 */
+    B=waterBand(70,44)+crane(330,150,.75)+ground("#c2a878")
+      +r(52,128,270,104,cream)+p("M42 130 L332 130 L296 94 L78 94 Z",roof)
+      +c(110,168,26,red,.85)+c(168,150,19,gold,.9)+p("M196 196 q30 -44 62 -8 q-30 26 -62 8 Z","#5d7d8a",.9)
+      +p("M84 216 q40 -30 84 -4 l-8 14 l-68 0 Z",green,.85)+c(286,206,15,"#7d5a8a",.9)
+      +archRow(150,196,2,24,36,14,ink)+peopleRow([96,262,306],262,1,[red,ink,"#5d7d8a"])+bike(196,268,.8);
+    break;
+  case "lighthouse": /* 旗津 */
+    B=p("M0 300 L0 190 Q150 120 280 170 L400 210 L400 300 Z",greenD,.8)+waterBand(252,48)
+      +p("M182 176 L192 74 L220 74 L230 176 Z",white)+r(188,52,36,24,black)+p("M184 54 L228 54 L206 32 Z",black)
+      +c(206,64,7,"#ffe9a8")+p("M222 60 L330 30 L330 92 Z","#ffe9a8",.35)
+      +r(96,150,72,46,white)+p("M90 152 L174 152 L156 130 L108 130 Z",roof)+archRow(110,162,2,16,32,12,ink)
+      +boat(262,256,.85)+peopleRow([150,246],238,.9,[ink,red]);
+    break;
+  case "dorm": /* 檜意森活村 */
+    B=ground("#cbb27c")+[0,1,2].map(function(i){var x=26+i*118;
+      return r(x,140,104,84,"#a87c50")+p("M"+(x-8)+" 142 L"+(x+52)+" 104 L"+(x+112)+" 142 Z","#3f3428")
+      +winRow(x+14,158,3,20,26,12,cream)+r(x+38,190,26,34,ink);}).join("")
+      +[0,1,2].map(function(i){return '<ellipse cx="'+(268+i*8)+'" cy="'+(246-i*17)+'" rx="40" ry="11" fill="#9a6a42"/>'
+        +'<ellipse cx="'+(306+i*8)+'" cy="'+(246-i*17)+'" rx="10" ry="11" fill="#c9a06a"/>';}).join("")
+      +ln(0,282,400,268,ink,3)+ln(0,292,400,278,ink,3)
+      +[0,1,2,3,4,5,6,7].map(function(i){return ln(14+i*52,290-i*2,30+i*52,278-i*2,"#5d4230",4);}).join("")
+      +peopleRow([84,150],258,.95,[ink,red])+tree(376,240,.9);
+    break;
+  case "portmountain": /* 花蓮港 */
+    B=p("M0 210 L60 40 L180 110 L270 30 L400 120 L400 210 Z",greenD,.85)
+      +p("M70 300 L110 196 L300 196 L350 300 Z",water)
+      +boat(168,222,1.05)+r(0,232,86,68,"#bfa878")+r(330,232,70,68,"#bfa878")
+      +lantern(40,238,1)+lantern(362,238,1)+peopleRow([30,66,344,378],272,1,[red,ink,greenD,"#5d4a7a"]);
+    break;
+  case "arch": /* 太魯閣牌樓 */
+    B=p("M0 300 L0 30 L120 90 L150 300 Z",greenD,.9)+p("M400 300 L400 20 L286 96 L258 300 Z",green,.9)
+      +p("M168 300 Q200 240 236 300 Z",water)+r(0,252,400,48,"#a89a7c")+ln(0,276,400,276,cream,3)
+      +r(112,128,16,126,red)+r(272,128,16,126,red)+r(188,140,24,114,red)
+      +templeRoof(88,132,224,30,gold)+templeRoof(140,96,120,22,gold)
+      +r(150,104,100,26,cream)+'<text x="200" y="124" font-size="17" fill="'+ink+'" text-anchor="middle" font-family="serif" font-weight="bold">東西橫貫公路</text>'
+      +car(150,258,.85,"#7a5a3a",true)+peopleRow([316],272,.95,[red]);
+    break;
+  case "woodstation": case "ricestation": /* 台東/池上 */
+    B=mountains(greenD,green)
+      +(type==="ricestation"
+        ? r(0,216,400,84,"#a8a04e")+[0,1,2,3,4,5].map(function(i){return ln(0,232+i*13,400,224+i*13,"#8a8438",2.5);}).join("")
+          +tree(64,236,1.25)+pole(330,252,74)+pole(368,248,66)
+        : r(0,222,400,78,"#7d8d4e")+[0,1,2,3,4,5,6].map(function(i){var x=16+i*58;return ln(x,262,x-8,214,greenD,3)+ln(x,262,x+9,216,green,3);}).join("")
+          +ln(352,244,352,168,"#5d4230",5)+p("M352 168 q-34 -18 -52 2 q30 8 52 -2 M352 168 q34 -18 52 2 q-30 8 -52 -2 M352 168 q-6 -34 14 -46 q4 30 -14 46",greenD)
+          +'<path d="M352 170 q-26 4 -38 22 M352 170 q26 4 38 22" fill="none" stroke="'+greenD+'" stroke-width="5" stroke-linecap="round"/>')
+      +r(128,148,140,72,"#a87c50")+p("M116 150 L280 150 L244 116 L152 116 Z","#3f3428")
+      +winRow(144,164,4,20,24,12,cream)+r(186,188,26,32,ink)+r(112,218,172,9,grey)
+      +train(268,240,.78,true)+peopleRow([96,150,320],262,1,[ink,red,greenD])
+      +(type==="ricestation"?c(268,244,13,gold)+person(268,262,1,"#5d6a8a"):"");
+    break;
+  case "alley": /* 剝皮寮 */
+    B=r(318,40,64,180,"#7d9bb0",.8)+winRow(330,58,2,16,20,8,cream)+winRow(330,92,2,16,20,8,cream)+winRow(330,126,2,16,20,8,cream)
+      +ground()+p("M20 300 L120 150 L190 150 L170 300 Z",brick)+p("M380 300 L268 150 L206 150 L240 300 Z","#b06a45")
+      +archRow(52,206,2,24,60,20,ink)+archRow(286,206,2,24,60,20,ink)
+      +lantern(150,168,1)+lantern(196,158,1.1)+lantern(242,168,1)
+      +peopleRow([168,216,262],266,1.05,[red,ink,"#5d7d8a"]);
+    break;
+  case "onsen": /* 北投 */
+    B=p("M0 190 Q120 70 260 110 Q350 134 400 100 L400 300 L0 300 Z",green,.6)+ground("#c2a878")
+      +r(96,150,208,84,brick)+archRow(116,172,5,22,48,14,cream)
+      +r(116,104,168,48,"#a87c50")+p("M104 106 L296 106 L262 76 L138 76 Z","#3f3428")+winRow(132,116,5,18,22,12,cream)
+      +p("M0 262 Q110 246 200 262 Q300 278 400 260 L400 300 L0 300 Z",water)
+      +[70,110,300].map(function(x){return p("M"+x+" 252 q-12 -22 0 -38 q12 -16 2 -32","none")
+        +'<path d="M'+x+' 252 q-12 -22 0 -38 q12 -16 2 -32" fill="none" stroke="#fdf6e0" stroke-width="6" opacity=".75" stroke-linecap="round"/>';}).join("")
+      +peopleRow([150,240],252,.95,[cream,red])+tree(52,244,1)+tree(352,244,1);
+    break;
+  case "market": /* 士林夜市 */
+    B=templeRoof(268,96,118,24,red)+r(292,104,72,44,cream)+archRow(306,116,2,18,32,10,ink)
+      +ground("#8a6f4d")+r(30,120,238,102,brick)+p("M20 122 L278 122 L244 90 L54 90 Z",roof)
+      +archRow(50,150,5,26,58,14,ink)+r(30,140,238,8,white)
+      +[0,1,2,3].map(function(i){var x=44+i*92;return r(x,232,64,34,"#a87c50")+p("M"+(x-6)+" 234 L"+(x+32)+" 212 L"+(x+70)+" 234 Z",red)+lantern(x+32,246,.85);}).join("")
+      +peopleRow([86,178,272,348],282,.95,[cream,red,gold,ink])+bike(318,282,.7);
+    break;
+  case "presidential":
+    B=ground("#c2a878")+r(36,150,328,84,"#e8dcc0")
+      +[0,1,2,3].map(function(i){return r(36,158+i*20,328,9,brick);}).join("")
+      +p("M28 152 L372 152 L336 124 L64 124 Z",roof)
+      +r(172,62,56,96,"#e8dcc0")+[0,1,2,3].map(function(i){return r(172,72+i*20,56,8,brick);}).join("")
+      +p("M164 64 L236 64 L214 30 L186 30 Z",roof)+c(200,96,12,white)+ln(200,96,200,86,ink,2.5)+ln(200,96,207,100,ink,2.5)
+      +winRow(56,168,4,16,24,16,"#5d6a72")+winRow(262,168,4,16,24,16,"#5d6a72")+archRow(188,196,1,24,38,0,ink)
+      +[56,344].map(function(x){return ln(x,252,x,196,"#5d4230",4)+p("M"+x+" 196 q-30 -16 -44 2 q26 6 44 -2 M"+x+" 196 q30 -16 44 2 q-26 6 -44 -2",greenD);}).join("")
+      +car(120,256,.85,black,true)+peopleRow([250,292],264,1,[ink,"#3a4a6a"]);
+    break;
+  case "arcade": /* 三峽 */
+    B=ground()+[0,1,2,3].map(function(i){var x=14+i*96;
+      return r(x,108,88,124,brick)+p("M"+x+" 108 q44 -36 88 0 l0 12 l-88 0 Z",brickD)
+      +c(x+44,90,10,cream)+archRow(x+10,176,2,26,56,12,ink)+winRow(x+16,130,2,18,24,16,cream);}).join("")
+      +ln(196,168,300,168,ink,2.5)+[0,1,2].map(function(i){return p("M"+(206+i*32)+" 168 h26 v52 q-13 8 -26 0 Z","#2e4a7a");}).join("")
+      +peopleRow([70,150,336],264,1,[ink,red,greenD])+r(96,244,38,18,"#a87c50",2)+c(104,268,8,black)+c(128,268,8,black);
+    break;
+  default:
+    B=mountains(greenD,green)+ground()+streetHouse(130,150,140,84,brick)+peopleRow([110,290],262,1,[ink,red]);
+  }
+  var sepia = old?0.55:(mid?0.4:0.28);
+  return '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(q?q.alt:"示意場景")+'">'
+    +'<defs><linearGradient id="sky'+u+'" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="'+sky1+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient>'
+    +'<filter id="paper'+u+'"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/>'
+    +'<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.14  0 0 0 0.16 0"/></filter></defs>'
+    +r(0,0,400,300,"url(#sky"+u+")")
+    +(type==="tower101"||type==="market"?"":c(336,52,24,"#f2d894",.9)+c(336,52,34,"#f2d894",.3))
+    +B
+    +'<rect x="0" y="0" width="400" height="300" fill="#b07d2b" opacity="'+(sepia*0.16)+'"/>'
+    +'<rect x="0" y="0" width="400" height="300" filter="url(#paper'+u+')"/>'
+    +'<rect x="4" y="4" width="392" height="292" fill="none" stroke="#8a6a42" stroke-width="3" opacity=".55"/>'
+    +'</svg>';
+}
+
+/* ===== 狀態 ===== */
+var LS_KEY="shiguang-liuhen-guest-v1", LS_ONBOARD="shiguang-liuhen-onboarded-v1", LS_THEME="shiguang-liuhen-theme-v1";
+function defaultState(){return {v:1,collected:{},daily:{},makeup:[],makeupDone:{date:"",count:0},
+  hints:{date:"",left:3},totalScore:0,correct:0,perfect:0,streak:0,lastDaily:"",
+  practiceDone:false,formalPlayed:false,notices:[]};}
+function sanitize(s){
+  var d=defaultState(); if(!s||typeof s!=="object") return d;
+  for(var k in d){ if(s[k]!==undefined) d[k]=s[k]; }
+  if(!d.collected||typeof d.collected!=="object")d.collected={};
+  if(!d.daily||typeof d.daily!=="object")d.daily={};
+  if(!Array.isArray(d.makeup))d.makeup=[];
+  if(!Array.isArray(d.notices))d.notices=[];
+  if(!d.hints||typeof d.hints.left!=="number")d.hints={date:"",left:3};
+  if(!d.makeupDone||typeof d.makeupDone.count!=="number")d.makeupDone={date:"",count:0};
+  return d;
+}
+var state;
+try{ state=sanitize(JSON.parse(localStorage.getItem(LS_KEY)||"null")); }catch(e){ state=defaultState(); }
+function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){} }
+function todayKey(){ return dateKeyOf(new Date()); }
+function refreshDailyPools(){
+  var t=todayKey(), changed=false;
+  if(state.hints.date!==t){ state.hints={date:t,left:3}; changed=true; }
+  if(state.makeupDone.date!==t){ state.makeupDone={date:t,count:0}; changed=true; }
+  if(changed) save();
+}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastTimer=null;
+function toast(msg){
+  $("toast-root").innerHTML='<div class="toast" role="status">'+esc(msg)+"</div>";
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){$("toast-root").innerHTML="";},2600);
+}
+function copyText(text, okMsg){
+  function done(){ toast(okMsg||"已複製"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("複製失敗，請手動選取文字"); }
+    document.body.removeChild(ta);
+  }
+}
+function show(view){
+  ["home","game","result","album","makeup","records"].forEach(function(v){
+    $("view-"+v).classList.toggle("hidden", v!==view);
+  });
+  window.scrollTo(0,0);
+  if(view==="home") renderHome();
+  if(view==="album") renderAlbum();
+  if(view==="makeup") renderMakeup();
+  if(view==="records") renderRecords();
+}
+document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click",function(){show("home");}); });
+
+/* ===== 首頁 ===== */
+function collectedCount(){ return Object.keys(state.collected).filter(function(id){return QBY[id];}).length; }
+function renderHome(){
+  refreshDailyPools();
+  var t=todayKey(), dq=Q[dailyIndex(t)], rec=state.daily[t];
+  var elig=eligibleMakeup(state.makeup,t);
+  var canMakeup = elig.length>0 && state.makeupDone.count<MAKEUP_PER_DAY;
+  var html="";
+  if(state.notices.length){
+    html+='<div class="notice">'+state.notices.map(esc).join("<br>")
+      +'<br><button class="ghost" id="btn-dismiss-notices" style="min-height:38px;padding:5px 12px;margin-top:6px">知道了</button></div>';
+  }
+  $("home-notices").innerHTML=html;
+  var dn=$("btn-dismiss-notices");
+  if(dn) dn.addEventListener("click",function(){state.notices=[];save();renderHome();});
+
+  var cta="";
+  if(rec){
+    cta+='<div class="notice" style="margin-top:0">今日正式題已完成'
+      +(rec.status==="pending"?"，地點猜錯——已排入明日補考，答案還沒揭曉。":"，得分 <b>"+rec.score+"</b> 分。")
+      +'明天同一時間換新題，全世界同一題。</div>';
+    if(canMakeup) cta+='<button class="primary big" id="cta-makeup">開始補考（今日可考 '+(MAKEUP_PER_DAY-state.makeupDone.count)+' 題）</button>';
+    else cta+='<button class="primary big" id="cta-practice">再練一題（練習不限次數）</button>';
+  }else if(!state.practiceDone && !state.formalPlayed && collectedCount()===0){
+    cta+='<div class="notice" style="margin-top:0">新手先練習：先玩一局練習熟悉放大鏡，今日正式題就解鎖。練習不限次數、不進相簿。</div>'
+      +'<button class="primary big" id="cta-practice">先練習一局</button>'
+      +'<button class="big" disabled style="width:100%;margin-top:10px">今日正式題（練習後解鎖）</button>';
+  }else{
+    cta+='<button class="primary big" id="cta-daily">今日正式題（'+esc(t)+'）</button>';
+    if(canMakeup) cta+='<button class="big" id="cta-makeup" style="width:100%;margin-top:10px">先補考（今日可考 '+(MAKEUP_PER_DAY-state.makeupDone.count)+' 題，最舊先考）</button>';
+  }
+  $("home-cta").innerHTML=cta;
+  var cd=$("cta-daily"); if(cd) cd.addEventListener("click",function(){startGame("daily",dq.id);});
+  var cp=$("cta-practice"); if(cp) cp.addEventListener("click",startPractice);
+  var cm=$("cta-makeup"); if(cm) cm.addEventListener("click",startMakeup);
+
+  $("album-count").textContent="已收集 "+collectedCount()+" / 36";
+  $("makeup-count").textContent= state.makeup.length===0 ? "目前沒有待補考"
+    : "待補考 "+state.makeup.length+" 題"+(elig.length? "・今日可考 "+Math.min(elig.length,MAKEUP_PER_DAY-state.makeupDone.count)+" 題":"・明日可考");
+  $("st-total").textContent=state.totalScore;
+  $("st-streak").textContent=state.streak;
+  $("st-correct").textContent=state.correct;
+  $("st-perfect").textContent=state.perfect;
+  $("st-hints").textContent="今日提示剩 "+state.hints.left+" 次（每天 3 次，加賽補 1 次）・補考清單 "+state.makeup.length+" / 9 題";
+}
+$("btn-practice").addEventListener("click",function(){startPractice();});
+$("btn-album").addEventListener("click",function(){show("album");});
+$("btn-makeup").addEventListener("click",function(){show("makeup");});
+$("btn-records").addEventListener("click",function(){show("records");});
+
+/* ===== 遊戲 ===== */
+var S=null; /* session */
+var MODE_LABEL={daily:"每日正式題",practice:"練習模式",makeup:"補考",bonus:"加賽連鎖"};
+function startPractice(){
+  var q=Q[Math.floor(Math.random()*Q.length)];
+  startGame("practice",q.id);
+}
+function startMakeup(){
+  refreshDailyPools();
+  var elig=eligibleMakeup(state.makeup,todayKey());
+  if(!elig.length){ toast("今天沒有可考的補考題"); return; }
+  if(state.makeupDone.count>=MAKEUP_PER_DAY){ toast("今天補考已達 3 題上限，明天再來"); return; }
+  startGame("makeup",elig[0].qid);
+}
+function startGame(mode,qid,chain){
+  refreshDailyPools();
+  var q=QBY[qid];
+  S={mode:mode,q:q,clues:{},clueCount:0,selected:null,year:1960,
+     hintYear:false,hintRegion:false,hintCost:0,chain:chain||0,
+     chainUsed:(chain&&chain.used)||{},submitted:false};
+  if(mode==="bonus") S.chainUsed[qid]=true;
+  $("game-mode").textContent=MODE_LABEL[mode]+(mode==="bonus"?"・第 "+(S.chain.n||1)+" 局":"")+"・難度 "+q.diff;
+  updateHintPill();
+  buildScene(); buildClues(); buildOptions();
+  var range=$("year-range"); range.value=1960; updateYear(1960);
+  $("hint-msg").innerHTML="";
+  $("btn-hint-year").disabled=false; $("btn-hint-region").disabled=false;
+  $("submit-note").textContent =
+    mode==="practice" ? "練習局：揭曉看故事，不進相簿、不影響紀錄。" :
+    mode==="makeup" ? "補考局：答對補一半分數；再錯就揭曉結案。" :
+    mode==="bonus" ? "加賽局：接近完美可繼續連鎖；地點猜錯排入明日補考。" :
+    "正式局：地點猜錯不揭曉，隔天補考。交卷前可以離開，不算完成。";
+  show("game");
+}
+function updateHintPill(){
+  $("game-hints").textContent = S.mode==="practice" ? "練習提示不限次" : "今日提示剩 "+state.hints.left+" 次";
+}
+function buildScene(){
+  var q=S.q, wrap=$("scene-wrap");
+  wrap.setAttribute("role","img"); wrap.setAttribute("aria-label",q.alt);
+  var markers=q.hotspots.map(function(h,i){
+    return '<div class="hotspot" id="hot-'+i+'" style="left:'+h.x+'%;top:'+h.y+'%" aria-hidden="true"></div>';
+  }).join("");
+  wrap.innerHTML=sceneSVG(q)+markers
+    +'<div class="lens" id="lens"><div class="lens-inner" id="lens-inner">'+sceneSVG(q)+"</div></div>"
+    +'<button type="button" class="handle" id="lens-handle" aria-label="放大鏡拖桿：按住拖動，或用方向鍵移動、Enter 收集線索">放大鏡拖桿・按住拖</button>';
+  initLens();
+}
+function buildClues(){
+  $("clue-grid").innerHTML=S.q.clues.map(function(clue,i){
+    if(S.clues[i]) return '<div class="clue"><span class="tag">線索'+(i+1)+"・"+esc(S.q.hotspots[i].label)+"</span>"+esc(clue)+" <b>(+30)</b></div>";
+    return '<div class="clue locked">線 索 '+(i+1)+"・尚未收集（拖放大鏡找熱點）</div>";
+  }).join("");
+}
+function collectClue(i){
+  if(S.clues[i]||S.submitted) return;
+  S.clues[i]=true; S.clueCount++;
+  var m=$("hot-"+i); if(m){ m.className="hotspot done"; m.textContent="✓"; }
+  buildClues();
+  toast("收集線索："+S.q.hotspots[i].label+"（+30）");
+}
+function buildOptions(){
+  $("opt-grid").innerHTML=S.q.options.map(function(name){
+    return '<button type="button" class="opt" data-name="'+esc(name)+'">'+esc(name)+"</button>";
+  }).join("");
+  $("opt-grid").querySelectorAll(".opt").forEach(function(b){
+    b.addEventListener("click",function(){
+      S.selected=b.getAttribute("data-name");
+      $("opt-grid").querySelectorAll(".opt").forEach(function(x){x.classList.toggle("sel",x===b);});
+    });
+  });
+}
+function updateYear(y){
+  S.year=+y; $("year-big").textContent=y;
+  $("year-temp").textContent="直覺溫度："+tempLabel(Math.abs(S.year-S.q.year));
+}
+$("year-range").addEventListener("input",function(e){ if(S) updateYear(e.target.value); });
+$("btn-quit").addEventListener("click",function(){ S=null; show("home"); });
+
+/* 放大鏡：按住拖桿拖、2倍放大、不動1.4秒消失、熱點靠近發亮、停留/放開收集 */
+function initLens(){
+  var wrap=$("scene-wrap"), lens=$("lens"), inner=$("lens-inner"), handle=$("lens-handle");
+  var cx=null, cy=null, dragging=false, idleTimer=null, dwellTimer=null, dwellIdx=-1, nearIdx=-1;
+  function placeHandle(){
+    var rect=wrap.getBoundingClientRect();
+    if(cx===null){ cx=rect.width/2; cy=rect.height-96; }
+    var lensR=lens.offsetWidth/2;
+    handle.style.left=cx+"px";
+    handle.style.top=Math.min(rect.height-50, cy+lensR+8)+"px";
+  }
+  function render(){
+    var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
+    lens.style.left=(cx-lensR)+"px"; lens.style.top=(cy-lensR)+"px";
+    inner.style.width=(rect.width*2)+"px";
+    inner.style.transform="translate("+(-(cx*2-lensR))+"px,"+(-(cy*2-lensR))+"px)";
+    placeHandle(); checkNear(rect);
+  }
+  function showLens(){
+    lens.classList.add("on");
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(function(){ lens.classList.remove("on"); clearGlow(); },1400);
+  }
+  function clearGlow(){
+    S.q.hotspots.forEach(function(h,i){ var m=$("hot-"+i); if(m&&!S.clues[i]){m.className="hotspot";m.textContent="";} });
+    nearIdx=-1; dwellIdx=-1; clearTimeout(dwellTimer);
+  }
+  function checkNear(rect){
+    var px=cx/rect.width*100, py=cy/rect.height*100, best=-1, bestD=1e9;
+    S.q.hotspots.forEach(function(h,i){
+      if(S.clues[i]) return;
+      var d=Math.hypot(px-h.x,(py-h.y)*0.75);
+      if(d<bestD){bestD=d;best=i;}
+    });
+    var found = bestD<=13 ? best : -1;
+    if(found!==nearIdx){
+      nearIdx=found;
+      S.q.hotspots.forEach(function(h,i){ var m=$("hot-"+i); if(m&&!S.clues[i]) m.className="hotspot"+(i===found?" glow":""); });
+      clearTimeout(dwellTimer); dwellIdx=found;
+      if(found>=0){
+        dwellTimer=setTimeout(function(){ if(dwellIdx===found){ collectClue(found); clearGlow(); } },650);
+      }
+    }
+  }
+  function moveTo(clientX,clientY){
+    var rect=wrap.getBoundingClientRect(), lensR=lens.offsetWidth/2;
+    cx=Math.max(10,Math.min(rect.width-10,clientX-rect.left));
+    cy=Math.max(10,Math.min(rect.height-10,clientY-rect.top-(lensR+34)));
+    render(); showLens();
+  }
+  handle.addEventListener("pointerdown",function(e){
+    dragging=true; handle.setPointerCapture(e.pointerId);
+    moveTo(e.clientX,e.clientY); e.preventDefault();
+  });
+  handle.addEventListener("pointermove",function(e){ if(dragging) moveTo(e.clientX,e.clientY); });
+  function release(){
+    if(!dragging) return; dragging=false;
+    if(nearIdx>=0) collectClue(nearIdx);
+    clearGlow(); showLens();
+  }
+  handle.addEventListener("pointerup",release);
+  handle.addEventListener("pointercancel",release);
+  handle.addEventListener("keydown",function(e){
+    var rect=wrap.getBoundingClientRect(), step=18;
+    if(cx===null){cx=rect.width/2;cy=rect.height-96;}
+    if(e.key==="ArrowLeft")cx-=step; else if(e.key==="ArrowRight")cx+=step;
+    else if(e.key==="ArrowUp")cy-=step; else if(e.key==="ArrowDown")cy+=step;
+    else if(e.key==="Enter"||e.key===" "){ if(nearIdx>=0)collectClue(nearIdx); e.preventDefault(); return; }
+    else return;
+    cx=Math.max(10,Math.min(rect.width-10,cx)); cy=Math.max(10,Math.min(rect.height-10,cy));
+    render(); showLens(); e.preventDefault();
+  });
+  window.addEventListener("resize",function(){ if(document.body.contains(wrap)&&cx!==null) render(); });
+  requestAnimationFrame(placeHandle);
+}
+
+/* 提示 */
+function useHint(kind){
+  if(!S||S.submitted) return;
+  if(kind==="year"&&S.hintYear) return;
+  if(kind==="region"&&S.hintRegion) return;
+  var cost= kind==="year"?80:120;
+  if(S.mode!=="practice"){
+    refreshDailyPools();
+    if(state.hints.left<=0){ toast("今日提示已用完（每天 3 次，加賽補 1 次）"); return; }
+    state.hints.left--; save(); updateHintPill();
+  }
+  S.hintCost+=cost;
+  var msg;
+  if(kind==="year"){
+    S.hintYear=true; $("btn-hint-year").disabled=true;
+    msg = S.q.year>S.year ? "年代方向：往後（年份再大一點）。" :
+          S.q.year<S.year ? "年代方向：往前（年份再小一點）。" : "年代方向：就停在這一年。";
+  }else{
+    S.hintRegion=true; $("btn-hint-region").disabled=true;
+    var rn={"北":"北部","中":"中部","南":"南部","東":"東部"}[S.q.region];
+    msg="地區方向：往"+rn+"找。";
+  }
+  $("hint-msg").innerHTML+="<div>"+esc(msg)+"（−"+cost+" 分）</div>";
+}
+$("btn-hint-year").addEventListener("click",function(){useHint("year");});
+$("btn-hint-region").addEventListener("click",function(){useHint("region");});
+
+/* 交卷 */
+function collectAlbum(qid,score,via){
+  var cur=state.collected[qid];
+  if(!cur) state.collected[qid]={best:score||0,via:via,date:todayKey()};
+  else if((score||0)>cur.best) cur.best=score;
+}
+$("btn-submit").addEventListener("click",function(){
+  if(!S||S.submitted) return;
+  if(!S.selected){ toast("先選一個地點再交卷"); return; }
+  S.submitted=true;
+  var q=S.q, t=todayKey(), correct=S.selected===q.name;
+  var formal = S.mode!=="practice";
+  var sc=scoreCalc({locationCorrect:correct,guessYear:S.year,answerYear:q.year,
+    clues:S.clueCount,hintCost:S.hintCost,formal:(S.mode==="daily"||S.mode==="bonus")});
+  var near=isNearPerfect({locationCorrect:correct,guessYear:S.year,answerYear:q.year,clues:S.clueCount});
+  var finalScore=null, revealed=false, pending=false, autoNotes=[];
+
+  if(S.mode==="practice"){
+    revealed=true; finalScore=sc.total; state.practiceDone=true;
+  }else{
+    state.formalPlayed=true;
+    if(S.mode==="makeup"){
+      state.makeup=state.makeup.filter(function(x){return x.qid!==q.id;});
+      state.makeupDone.count++;
+      revealed=true;
+      finalScore= correct ? Math.round(sc.total/2) : 0;
+      collectAlbum(q.id,finalScore,"補考");
+      if(correct) state.correct++;
+      state.totalScore+=finalScore;
+    }else{ /* daily / bonus */
+      if(correct){
+        revealed=true; finalScore=sc.final;
+        collectAlbum(q.id,finalScore,S.mode==="daily"?"每日":"加賽");
+        state.correct++; state.totalScore+=finalScore;
+        if(sc.perfect) state.perfect++;
+      }else{
+        pending=true;
+        var res=enqueueMakeup(state.makeup,{qid:q.id,addedDate:t,availableDate:keyOfDays(daysOfKey(t)+1)});
+        state.makeup=res.queue;
+        res.autoRevealed.forEach(function(item){
+          var aq=QBY[item.qid];
+          collectAlbum(item.qid,0,"自動揭曉");
+          autoNotes.push("補考清單超過 9 題，最舊一題已自動揭曉進相簿：「"+aq.name+"」（"+aq.year+"）。");
+        });
+        state.notices=state.notices.concat(autoNotes);
+      }
+      if(S.mode==="daily"){
+        state.daily[t]={qid:q.id,status:pending?"pending":"done",score:pending?null:finalScore};
+        if(state.lastDaily!==t){
+          state.streak = (state.lastDaily===keyOfDays(daysOfKey(t)-1)) ? state.streak+1 : 1;
+          state.lastDaily=t;
+        }
+      }
+    }
+  }
+  save();
+  renderResult({q:q,mode:S.mode,correct:correct,sc:sc,near:near,finalScore:finalScore,
+    revealed:revealed,pending:pending,autoNotes:autoNotes,guessYear:S.year,selected:S.selected,
+    clueCount:S.clueCount,chain:S.chain,chainUsed:S.chainUsed});
+  S=null;
+});
+function renderResult(R){
+  var q=R.q, rating=ratingOf(R.finalScore||0,R.correct);
+  var canBonus = R.revealed && R.near && (R.mode==="daily"||R.mode==="bonus");
+  var head, body="";
+  if(R.pending){
+    head='<div style="text-align:center"><span class="stamp">待補考</span>'
+      +'<p class="story">地點猜錯了——先不揭曉答案、故事與分數。<br>這題已排入<b>明日補考</b>，答對補一半分數，再錯就揭曉結案。</p></div>';
+  }else{
+    head='<div style="text-align:center"><span class="stamp'+(R.sc.perfect?" gold":"")+'">'+esc(rating)+'</span>'
+      +'<div class="score-big">'+R.finalScore+'<span style="font-size:20px" class="muted"> 分</span></div>'
+      +(R.sc.perfect?'<p style="color:var(--gold);font-weight:700;margin:2px 0">正式局真百分百（1090）＋100，神探印章入袋！</p>':"")
+      +(R.mode==="makeup"&&R.correct?'<p class="muted" style="margin:2px 0">補考答對，分數補一半。</p>':"")
+      +(R.mode==="makeup"&&!R.correct?'<p class="muted" style="margin:2px 0">補考再錯，揭曉結案，這題進相簿了。</p>':"")
+      +"</div>";
+    body+='<table class="breakdown">'
+      +"<tr><td>地點（你選「"+esc(R.selected)+"」"+(R.correct?"，猜對":"，正確是「"+esc(q.name)+"」")+"）</td><td>"+R.sc.loc+"</td></tr>"
+      +"<tr><td>年份（你猜 "+R.guessYear+"，答案 "+q.year+"，差 "+R.sc.yearDiff+" 年）</td><td>"+R.sc.year+"</td></tr>"
+      +"<tr><td>線索 "+R.clueCount+" / 3 條</td><td>+"+R.sc.clue+"</td></tr>"
+      +"<tr><td>提示</td><td>−"+R.sc.hint+"</td></tr>"
+      +(R.sc.perfect?"<tr><td>神探印章加成</td><td>+100</td></tr>":"")
+      +(R.mode==="makeup"?"<tr><td>補考結算</td><td>"+R.finalScore+"</td></tr>":"")
+      +"</table>";
+  }
+  if(R.autoNotes.length) body+='<div class="notice">'+R.autoNotes.map(esc).join("<br>")+"</div>";
+  if(R.revealed){
+    body+='<div class="hero-scene" style="margin-top:14px">'+sceneSVG(q)+"</div>"
+      +'<div class="caption">依年代重繪的場景插圖</div>'
+      +'<h2 style="margin:14px 0 4px">'+esc(q.name)+"・"+q.year+' 年</h2>'
+      +'<p class="story" style="margin:6px 0">'+esc(q.story)+"</p>"
+      +'<p class="small muted">圖說：依年代重繪的場景插圖，為原創重繪、非歷史照片，細節可能與史實有出入；年份與故事以來源為準。<br>'
+      +'來源：<a href="'+esc(q.srcUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(q.srcLabel)+"</a></p>";
+  }
+  var share = R.pending
+    ? "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n地點猜錯，答案未揭曉，已排入明日補考。\n線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n36 題台灣地標，每日一題，你也來猜。"
+    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n36 題台灣地標，每日一題，你也來猜。";
+  body+='<div style="margin-top:16px;display:grid;gap:10px">'
+    +(canBonus?'<button class="primary big" id="btn-bonus">接近完美！進入加賽連鎖（提示 +1）</button>':"")
+    +'<button id="btn-share">複製成果卡文字</button>'
+    +(R.mode==="practice"?'<button id="btn-again">再練一題</button>':"")
+    +'<button id="btn-result-home">回首頁</button></div>';
+  $("result-body").innerHTML='<div class="card">'+head+body+"</div>";
+  show("result");
+  $("btn-share").addEventListener("click",function(){copyText(share,"成果卡已複製");});
+  $("btn-result-home").addEventListener("click",function(){show("home");});
+  var ba=$("btn-again"); if(ba) ba.addEventListener("click",startPractice);
+  var bb=$("btn-bonus");
+  if(bb) bb.addEventListener("click",function(){
+    refreshDailyPools();
+    state.hints.left=Math.min(9,state.hints.left+1); save();
+    var pool=Q.filter(function(x){return !R.chainUsed[x.id] && x.id!==q.id;});
+    if(!pool.length){ toast("題庫 36 題全數連鎖完畢，神探！"); show("home"); return; }
+    var next=pool[Math.floor(Math.random()*pool.length)];
+    var used=Object.assign({},R.chainUsed); used[q.id]=true;
+    startGame("bonus",next.id,{n:((R.chain&&R.chain.n)||0)+1,used:used});
+    toast("加賽開始，提示補 1 次");
+  });
+}
+
+/* ===== 相簿 ===== */
+function renderAlbum(){
+  var html="";
+  REGIONS.forEach(function(rg){
+    var items=Q.filter(function(q){return q.region===rg[0];});
+    var got=items.filter(function(q){return state.collected[q.id];}).length;
+    html+='<h3 style="margin:18px 0 8px">'+rg[1]+"（"+got+" / "+rg[2]+"）"
+      +(got===rg[2]?' <span class="badge">'+rg[1]+"集滿徽章</span>":"")+"</h3>"
+      +'<div class="album-grid">'
+      +items.map(function(q){
+          var c=state.collected[q.id];
+          if(c) return '<div class="album-item">'+sceneSVG(q)
+            +'<div class="nm">'+esc(q.name)+'</div><div class="yr">'+q.year+" 年・最佳 "+c.best+" 分</div></div>";
+          return '<div class="album-item locked">'+sceneSVG(q)
+            +'<div class="nm">？？？</div><div class="yr">未收集・難度 '+esc(q.diff)+"</div></div>";
+        }).join("")
+      +"</div>";
+  });
+  $("album-body").innerHTML=html;
+}
+
+/* ===== 補考清單 ===== */
+function renderMakeup(){
+  refreshDailyPools();
+  var t=todayKey(), elig=eligibleMakeup(state.makeup,t);
+  var leftToday=MAKEUP_PER_DAY-state.makeupDone.count;
+  if(!state.makeup.length){
+    $("makeup-body").innerHTML='<p class="story">目前沒有待補考的題目。正式題地點猜對，就不用回來這裡。</p>';
+    return;
+  }
+  $("makeup-body").innerHTML='<p class="small">今日已考 '+state.makeupDone.count+" / "+MAKEUP_PER_DAY+" 題，還可考 "+Math.max(0,leftToday)+" 題。</p>"
+    +state.makeup.map(function(item,i){
+      var ready=item.availableDate<=t;
+      return '<div class="clue" style="margin:8px 0"><span class="tag">第 '+(i+1)+' 題</span>'
+        +"地標未揭曉・"+item.addedDate+" 猜錯排入・"+(ready?"今天可考":"明日（"+item.availableDate+"）可考")+"</div>";
+    }).join("")
+    +(elig.length&&leftToday>0
+      ? '<button class="primary big" id="btn-start-makeup" style="margin-top:12px">開始補考（最舊先考）</button>'
+      : '<p class="small muted">'+(elig.length?"今日補考已達 3 題上限，明天再來。":"還沒到可考的日子，明天再來。")+"</p>");
+  var b=$("btn-start-makeup"); if(b) b.addEventListener("click",startMakeup);
+}
+
+/* ===== 紀錄碼 ===== */
+var pendingImport=null;
+function renderRecords(){
+  $("export-code").value=encodeRecord({app:"shiguang-liuhen",v:1,exportedAt:new Date().toISOString(),state:state});
+  pendingImport=null; $("import-summary").innerHTML="";
+  $("btn-import").textContent="檢查紀錄碼";
+  $("reset-zone").innerHTML='<button id="btn-reset" style="color:var(--red);border-color:var(--red)">重置全部紀錄</button>';
+  bindReset();
+}
+$("btn-copy-code").addEventListener("click",function(){ copyText($("export-code").value,"紀錄碼已複製"); });
+$("import-code").addEventListener("input",function(){
+  pendingImport=null; $("import-summary").innerHTML=""; $("btn-import").textContent="檢查紀錄碼";
+});
+$("btn-import").addEventListener("click",function(){
+  if(pendingImport){
+    state=sanitize(pendingImport.state); save(); refreshDailyPools();
+    pendingImport=null; $("import-code").value="";
+    toast("紀錄已還原"); show("home"); return;
+  }
+  try{
+    var payload=decodeRecord($("import-code").value);
+    var s=sanitize(payload.state);
+    var got=Object.keys(s.collected).filter(function(id){return QBY[id];}).length;
+    pendingImport=payload;
+    $("import-summary").innerHTML='<div class="notice">紀錄碼檢查通過（校驗正確）。<br>'
+      +"相簿 "+got+" / 36・累計 "+(s.totalScore||0)+" 分・猜對 "+(s.correct||0)+" 題・神探印章 "+(s.perfect||0)
+      +"・補考待考 "+s.makeup.length+" 題・連續 "+(s.streak||0)+" 天"
+      +(payload.exportedAt?"<br>匯出時間："+esc(String(payload.exportedAt).slice(0,10)):"")
+      +"<br>還原會<b>覆蓋</b>目前這台裝置的紀錄，確認後再按一次。</div>";
+    $("btn-import").textContent="確認還原（覆蓋目前紀錄）";
+  }catch(e){
+    $("import-summary").innerHTML='<div class="notice">'+esc(e.message||"紀錄碼讀不懂，請確認有完整複製。")+"</div>";
+  }
+});
+function bindReset(){
+  var b=$("btn-reset"); if(!b) return;
+  b.addEventListener("click",function(){
+    $("reset-zone").innerHTML='<div class="notice">真的要重置嗎？相簿、分數、補考與連續天數都會清掉，無法復原（除非你先匯出紀錄碼）。</div>'
+      +'<div class="row"><button id="btn-reset-yes" style="color:#fff;background:var(--red);border-color:var(--red);font-weight:700">確認重置</button>'
+      +'<button id="btn-reset-no">取消</button></div>';
+    $("btn-reset-yes").addEventListener("click",function(){
+      state=defaultState(); save();
+      try{localStorage.removeItem(LS_ONBOARD);}catch(e){}
+      toast("已重置，回到新手狀態"); show("home"); maybeOnboard(true);
+    });
+    $("btn-reset-no").addEventListener("click",renderRecords);
+  });
+}
+
+/* ===== 三步引導 ===== */
+var ONBOARD=[
+ ["第一步・找線索","按住場景下方的「放大鏡拖桿」拖動，鏡面會 2 倍放大場景。靠近熱點時它會發亮，停留一下或放開拖桿，就收集到一條線索（+30 分），打勾的位置就是熱點正確位置。鏡面不動 1.4 秒會自動消失。"],
+ ["第二步・猜地點與年份","線索只給材料、不提年代。四選一猜地點（400 分），滑桿猜年份（最高 600 分），滑動時有冷溫熱直覺提示。滿分 1090；正式局拿到真百分百，再加 100 分蓋神探印章。提示每天 3 次。"],
+ ["第三步・補考與加賽","地點猜錯不揭曉，隔天補考：答對補一半分數，再錯揭曉結案。地點對、年份差 ≤3、線索 ≥2 是「接近完美」，解鎖加賽連鎖，提示再補 1 次。新手先練習一局，再挑戰今日正式題。"]
+];
+function showOnboard(){
+  var step=0;
+  function render(){
+    $("overlay-root").innerHTML='<div class="overlay" role="dialog" aria-modal="true" aria-label="新手引導"><div class="sheet">'
+      +'<div class="step-num">'+ONBOARD[step][0]+'</div><h2>時光留痕——老場景偵探</h2>'
+      +"<p>"+ONBOARD[step][1]+"</p>"
+      +'<div class="dots">'+ONBOARD.map(function(_,i){return '<i class="'+(i===step?"on":"")+'"></i>';}).join("")+"</div>"
+      +'<div class="row spread"><button class="ghost" id="ob-skip">跳過引導</button>'
+      +'<button class="primary" id="ob-next" style="width:auto;padding:12px 26px">'+(step<2?"下一步":"開始玩")+"</button></div>"
+      +"</div></div>";
+    $("ob-skip").addEventListener("click",finish);
+    $("ob-next").addEventListener("click",function(){ if(step<2){step++;render();} else finish(); });
+  }
+  function finish(){
+    try{localStorage.setItem(LS_ONBOARD,"1");}catch(e){}
+    $("overlay-root").innerHTML="";
+  }
+  render();
+}
+function maybeOnboard(force){
+  var seen=false;
+  try{ seen=localStorage.getItem(LS_ONBOARD)==="1"; }catch(e){}
+  if(force||!seen) showOnboard();
+}
+$("btn-rewatch").addEventListener("click",showOnboard);
+
+/* ===== 深色模式 ===== */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  $("btn-theme").textContent= t==="dark" ? "淺色模式" : "深色模式";
+  try{localStorage.setItem(LS_THEME,t);}catch(e){}
+}
+$("btn-theme").addEventListener("click",function(){
+  applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
+});
+
+/* ===== 啟動 ===== */
+(function init(){
+  var theme="light";
+  try{ theme=localStorage.getItem(LS_THEME)||"light"; }catch(e){}
+  applyTheme(theme==="dark"?"dark":"light");
+  $("hero-scene").innerHTML=sceneSVG(null);
+  refreshDailyPools();
+  renderHome();
+  maybeOnboard(false);
+})();
+</script>
+</body>
+</html>
