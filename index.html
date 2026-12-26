@@ -56,7 +56,7 @@ button.big{font-size:18px;padding:15px 16px}
 .pill b{color:var(--ink)}
 .notice{border-left:4px solid var(--gold);padding:8px 12px;background:rgba(176,125,43,.10);border-radius:0 10px 10px 0;margin:10px 0;line-height:1.7;font-size:14px}
 .hero-scene{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8d5ae}
-.hero-scene svg{display:block;width:100%;height:auto}
+.hero-scene img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .caption{font-size:12px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.08em}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stat-grid .num{font-size:22px;font-weight:700}
@@ -66,17 +66,17 @@ footer button{min-height:40px;padding:7px 12px;font-size:13.5px;margin:2px}
 /* 遊戲 */
 .mode-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .scene-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8d5ae;touch-action:none;user-select:none;-webkit-user-select:none}
-.scene-wrap>svg{display:block;width:100%;height:auto}
+.scene-wrap>img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .lens{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;border:4px solid #6d4c22;outline:2px solid rgba(253,243,223,.8);
   overflow:hidden;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:0 10px 26px rgba(40,20,0,.45);z-index:5;background:#e8d5ae}
 .lens.on{opacity:1}
 .lens-inner{position:absolute;left:0;top:0}
-.lens-inner svg{display:block}
+.lens-inner img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 45%)}
-.handle{position:absolute;z-index:6;transform:translate(-50%,0);background:#6d4c22;color:#fdf3df;border:2px solid #4c3313;
-  border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:700;min-height:44px;box-shadow:0 4px 12px rgba(40,20,0,.4);
+.handle{position:absolute;z-index:6;transform:translate(-50%,0);background:rgba(109,76,34,.45);color:rgba(253,243,223,.9);border:1px solid rgba(76,51,19,.5);
+  border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;min-height:22px;width:76px;box-shadow:0 2px 8px rgba(40,20,0,.25);opacity:.65;
   touch-action:none;cursor:grab;white-space:nowrap}
-.handle:active{cursor:grabbing}
+.handle:active{cursor:grabbing;opacity:.9;background:rgba(109,76,34,.75)}
 .hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;width:34px;height:34px;border-radius:50%;
   display:grid;place-items:center;font-size:17px;font-weight:700}
 .hotspot.glow{border:3px solid var(--gold);background:rgba(255,214,120,.55);animation:pulse .7s infinite alternate}
@@ -109,10 +109,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 /* 相簿 */
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .album-item{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:rgba(176,125,43,.05);text-align:center}
-.album-item svg{display:block;width:100%;height:auto}
+.album-item img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .album-item .nm{font-size:13.5px;font-weight:700;padding:6px 4px 1px;line-height:1.4}
 .album-item .yr{font-size:12px;color:var(--muted);padding-bottom:7px}
-.album-item.locked svg{filter:grayscale(1) brightness(.45) contrast(1.15);opacity:.75}
+.album-item.locked img{filter:grayscale(1) brightness(.45) contrast(1.15);opacity:.75}
 .badge{display:inline-block;border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 12px;font-weight:700;font-size:13.5px}
 /* 彈窗 */
 .overlay{position:fixed;inset:0;background:rgba(35,20,5,.62);z-index:50;display:grid;place-items:end center;padding:12px}
@@ -261,6 +261,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
 
 <div id="overlay-root"></div>
 <div id="toast-root"></div>
+<script src="images.js"></script>
 <script>
 "use strict";
 /*PURE-BEGIN*/
@@ -535,336 +536,11 @@ var Q = QUESTIONS.map(function(a){
 var QBY={}; Q.forEach(function(q){QBY[q.id]=q;});
 var REGIONS=[["北","北部",17],["中","中部",6],["南","南部",9],["東","東部",4]];
 
-/* ===== 原創 SVG 水彩感場景（依地標造型參數化，36 題各不同） ===== */
-var _uid=0;
-function sceneSVG(q, opts){
-  opts=opts||{}; var u="s"+(++_uid);
-  var year=q?q.year:1930, type=q?q.scene:"hero";
-  var old = year<1945, mid = year<1980;
-  var sky1= old?"#e9d3a3":(mid?"#ecd9ac":"#e3d9b8"), sky2= old?"#d9b878":(mid?"#dcc084":"#cdbb8e");
-  if(type==="tower101"||type==="market"){ sky1="#4a3a52"; sky2="#7a4a3a"; }
-  var ink="#4a3421", red="#9c3a2e", brick="#a85a3c", brickD="#8a4630", cream="#f0e0bc", roof="#5d4a33",
-      gold="#c9973f", green="#6d7d4a", greenD="#4f6138", water="#7d968b", grey="#8d8574", white="#f6efdc", black="#33261a";
-  function r(x,y,w,h,f,rx){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(rx?' rx="'+rx+'"':'')+'/>';}
-  function p(d,f,o){return '<path d="'+d+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';}
-  function c(cx,cy,rr,f,o){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';}
-  function ln(x1,y1,x2,y2,s,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+s+'" stroke-width="'+(w||2)+'" stroke-linecap="round"/>';}
-  function person(x,y,s,col){return c(x,y-14*s,4.5*s,ink)+p("M"+(x-5*s)+" "+(y+12*s)+" L"+(x-3*s)+" "+(y-9*s)+" L"+(x+3*s)+" "+(y-9*s)+" L"+(x+5*s)+" "+(y+12*s)+" Z",col||ink);}
-  function peopleRow(xs,y,s,cols){return xs.map(function(x,i){return person(x,y+(i%2)*4,s,cols[i%cols.length]);}).join("");}
-  function lantern(x,y,s){return ln(x,y-16*s,x,y-6*s,ink,1.5)+'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(7*s)+'" ry="'+(9*s)+'" fill="#c23b2a"/>'+ln(x,y+9*s,x,y+14*s,gold,2);}
-  function tree(x,y,s){return r(x-2*s,y-16*s,4*s,18*s,"#5d4230")+c(x,y-26*s,15*s,green,.9)+c(x-11*s,y-18*s,10*s,greenD,.85)+c(x+11*s,y-18*s,10*s,green,.85);}
-  function archRow(x,y,n,w,h,gap,f){var s="";for(var i=0;i<n;i++){var ax=x+i*(w+gap);s+=p("M"+ax+" "+(y+h)+" L"+ax+" "+(y+w/2)+" Q"+(ax+w/2)+" "+(y-w/2)+" "+(ax+w)+" "+(y+w/2)+" L"+(ax+w)+" "+(y+h)+" Z",f);}return s;}
-  function winRow(x,y,n,w,h,gap,f){var s="";for(var i=0;i<n;i++)s+=r(x+i*(w+gap),y,w,h,f,1);return s;}
-  function templeRoof(x,y,w,h,f){return p("M"+(x-8)+" "+y+" Q"+(x+w/2)+" "+(y-h*1.7)+" "+(x+w+8)+" "+y+" L"+(x+w-6)+" "+(y+7)+" L"+(x+6)+" "+(y+7)+" Z",f)
-    +p("M"+(x-8)+" "+y+" q-10 -12 -4 -18 q8 8 12 12 Z",f)+p("M"+(x+w+8)+" "+y+" q10 -12 4 -18 q-8 8 -12 12 Z",f);}
-  function train(x,y,s,smoke){var t=r(x,y-22*s,64*s,20*s,black,3)+r(x+44*s,y-36*s,20*s,16*s,black,2)+r(x+6*s,y-34*s,8*s,13*s,black)
-    +c(x+14*s,y+2*s,7*s,black)+c(x+34*s,y+2*s,7*s,black)+c(x+54*s,y+2*s,7*s,black)+r(x-8*s,y-14*s,9*s,12*s,black);
-    if(smoke)t+=c(x+10*s,y-46*s,7*s,"#efe6d2",.85)+c(x+22*s,y-58*s,10*s,"#efe6d2",.7)+c(x+38*s,y-70*s,13*s,"#efe6d2",.5);
-    return t;}
-  function car(x,y,s,col,round){return p("M"+x+" "+y+" l"+(6*s)+" "+(-11*s)+" h"+(26*s)+" l"+(9*s)+" "+(11*s)+" Z",col||"#6d5a40")
-    +r(x-4*s,y,50*s,11*s,col||"#6d5a40",round?5*s:2*s)+c(x+8*s,y+12*s,6*s,black)+c(x+36*s,y+12*s,6*s,black)
-    +r(x+11*s,y-9*s,9*s,8*s,cream)+r(x+23*s,y-9*s,8*s,8*s,cream);}
-  function bike(x,y,s){return c(x,y,8*s,"none")+ '<circle cx="'+x+'" cy="'+y+'" r="'+(8*s)+'" fill="none" stroke="'+ink+'" stroke-width="2"/>'
-    +'<circle cx="'+(x+22*s)+'" cy="'+y+'" r="'+(8*s)+'" fill="none" stroke="'+ink+'" stroke-width="2"/>'
-    +ln(x,y,x+10*s,y-11*s,ink,2)+ln(x+10*s,y-11*s,x+22*s,y,ink,2)+ln(x+10*s,y-11*s,x+18*s,y-14*s,ink,2);}
-  function boat(x,y,s,hull){return p("M"+x+" "+y+" h"+(70*s)+" l"+(-12*s)+" "+(14*s)+" h"+(-46*s)+" Z",hull||"#5d4230")
-    +r(x+24*s,y-16*s,22*s,16*s,cream)+r(x+30*s,y-30*s,7*s,15*s,black)+c(x+40*s,y-38*s,6*s,"#efe6d2",.7);}
-  function crane(x,y,s){return ln(x,y,x,y-95*s,"#5a4a38",5*s)+ln(x,y-95*s,x+78*s,y-95*s,"#5a4a38",5*s)+ln(x,y-95*s,x-34*s,y-95*s,"#5a4a38",4*s)
-    +ln(x+58*s,y-95*s,x+58*s,y-58*s,ink,2)+r(x+44*s,y-58*s,28*s,16*s,"#b06a35")+ln(x,y,x+40*s,y-95*s,"#5a4a38",2.5*s);}
-  function containers(x,y,rows){var cols=["#a85a3c","#6d7d4a","#7d6a8a","#b07d2b","#5d7d8a"],s="";
-    for(var j=0;j<rows;j++)for(var i=0;i<4-j;i++)s+=r(x+i*34+j*8,y-j*17,32,15,cols[(i+j)%5],1);return s;}
-  function pole(x,y,h){return ln(x,y,x,y-h,"#5d4230",3)+ln(x-11,y-h+8,x+11,y-h+8,"#5d4230",2.5);}
-  function mountains(f1,f2){return p("M0 190 L70 105 L140 165 L215 90 L300 160 L400 100 L400 300 L0 300 Z",f1,.55)
-    +p("M0 225 L90 150 L180 205 L270 140 L400 205 L400 300 L0 300 Z",f2,.7);}
-  function ground(f){return r(0,238,400,62,f||"#c9a86a")+p("M0 238 Q200 226 400 238 L400 300 L0 300 Z",f||"#c9a86a");}
-  function waterBand(y,h){var s=r(0,y,400,h,water);for(var i=0;i<9;i++)s+=ln(18+i*44,y+12+(i%3)*11,44+i*44,y+12+(i%3)*11,"#e8e0c8",2);return s;}
-  function streetHouse(x,y,w,h,f,roofF){return r(x,y,w,h,f)+p("M"+(x-4)+" "+y+" L"+(x+w/2)+" "+(y-20)+" L"+(x+w+4)+" "+y+" Z",roofF||roof)
-    +archRow(x+8,y+h-42,Math.max(2,Math.floor(w/26)),15,42,9,ink);}
-  var B=""; /* 主體 */
-  switch(type){
-  case "hero":
-    B=mountains(greenD,green)+templeRoof(150,150,110,26,red)+r(162,157,86,58,cream)+archRow(172,180,3,18,35,12,ink)
-      +streetHouse(38,190,74,52,brick)+streetHouse(292,192,72,50,"#c9a86a")
-      +lantern(128,205,1)+lantern(282,205,1)+ground("#bfa066")+peopleRow([90,150,215,300],262,1,[ink,red,greenD])+tree(28,244,1.1)+tree(376,246,1);
-    break;
-  case "octagon": /* 西門紅樓：八角堂 */
-    B=mountains(greenD,green)+ground()
-      +p("M150 92 L250 92 L282 128 L282 212 L118 212 L118 128 Z",brick)
-      +p("M138 92 L262 92 L246 66 L154 66 Z",brickD)+p("M186 66 L214 66 L206 44 L194 44 Z",roof)
-      +archRow(132,118,5,18,34,9,cream)+archRow(132,168,5,18,40,9,ink)
-      +r(112,208,176,8,brickD)+pole(52,240,86)+pole(348,240,86)
-      +peopleRow([70,96,310,336],258,1,[ink,red,greenD,"#5d4a7a"])
-      +c(288,252,13,"none")+'<circle cx="288" cy="252" r="13" fill="none" stroke="'+ink+'" stroke-width="3"/>'
-      +ln(288,252,318,232,ink,3)+r(306,222,30,16,red,3)+bike(56,262,.8);
-    break;
-  case "temple": /* 龍山寺 */
-    B=ground()+r(70,120,260,118,cream)+templeRoof(60,122,280,34,"#7a4a2e")
-      +templeRoof(140,84,120,24,red)+r(168,92,64,30,cream)
-      +c(110,108,7,gold)+c(200,66,8,gold)+c(290,108,7,gold)
-      +r(138,150,16,88,grey)+r(246,150,16,88,grey)
-      +p("M138 190 q16 -18 16 0 q-16 14 -16 0 M246 190 q16 -18 16 0 q-16 14 -16 0",greenD)
-      +archRow(168,168,3,20,70,8,ink)+lantern(96,168,1.1)+lantern(304,168,1.1)
-      +peopleRow([86,120,282,318],262,1.05,[red,ink,greenD,"#5d4a7a"])+bike(344,266,.75);
-    break;
-  case "covered": /* 鹿港不見天街 */
-    B=r(0,0,400,300,"#e6cf9e")+p("M30 300 L128 118 L272 118 L370 300 Z","#d9bd85")
-      +p("M96 92 L304 92 L272 118 L128 118 Z",roof)+r(96,84,208,10,roof)
-      +p("M30 300 L128 118 L168 118 L118 300 Z",brick)+p("M370 300 L272 118 L232 118 L282 300 Z","#b06a45")
-      +archRow(66,196,2,20,58,16,ink)+archRow(300,196,2,20,58,16,ink)
-      +lantern(168,140,.9)+lantern(200,132,1)+lantern(232,140,.9)
-      +peopleRow([168,206,244],258,1.1,[ink,red,greenD])
-      +ln(150,238,138,214,ink,3)+r(124,206,28,14,gold,2)+r(252,232,34,20,"#7d9bb0");
-    break;
-  case "mountaintown": /* 九份 */
-    B=p("M0 300 L0 120 L150 40 L400 90 L400 300 Z",greenD,.8)+p("M250 60 L400 40 L400 120 L300 130 Z",water,.8)
-      +ln(210,66,368,120,ink,2)+ln(210,80,368,134,ink,2)+r(282,88,20,15,black,2)+r(330,106,20,15,black,2)
-      +streetHouse(36,150,66,54,brick)+streetHouse(118,120,60,50,"#c9a86a")+streetHouse(196,152,64,52,brick)
-      +streetHouse(80,208,70,54,"#b98a52")+streetHouse(236,212,72,52,brick)
-      +p("M150 300 L196 180 L222 180 L196 300 Z",grey)+lantern(150,196,1)+lantern(238,196,1)+lantern(196,158,.9)
-      +peopleRow([168,206],272,1,[ink,red]);
-    break;
-  case "stationmodern": /* 台北車站1941 */
-    B=mountains(greenD,green)+train(28,128,.85,true)+ground("#c2a878")
-      +r(96,118,218,104,cream)+r(96,118,218,14,grey)+winRow(112,146,7,20,16,8,"#5d6a72")+winRow(112,176,7,20,16,8,"#5d6a72")
-      +r(186,196,38,26,ink)+r(96,214,218,8,grey)
-      +car(238,252,.95,"#5d4a38",true)+car(120,256,.85,"#7a5a3a",true)
-      +peopleRow([180,222,316],262,1,[ink,red,greenD]);
-    break;
-  case "castle": /* 赤崁樓 */
-    B=ground("#cbb27c")+p("M96 222 L110 140 L292 140 L306 222 Z",brickD)+winRow(140,168,4,16,22,22,ink)
-      +r(150,96,104,46,cream)+templeRoof(140,98,124,26,red)+templeRoof(168,72,68,18,red)+r(184,78,36,18,cream)
-      +archRow(164,112,3,16,30,10,ink)
-      +[0,1,2].map(function(i){var x=92+i*52;return '<ellipse cx="'+x+'" cy="252" rx="17" ry="10" fill="'+grey+'"/>'+r(x-9,220,18,26,cream)+ln(x-6,228,x+6,228,ink,1.5)+ln(x-6,236,x+6,236,ink,1.5);}).join("")
-      +peopleRow([268,306],260,1,[red,greenD])+bike(338,264,.8)+tree(44,246,1);
-    break;
-  case "mall": /* 中華商場 */
-    B=ground("#bfa878")+ln(0,244,400,244,ink,3)+ln(0,252,400,252,ink,3)
-      +[0,1,2,3,4,5,6,7].map(function(i){var x=18+i*46;return r(x,110,42,108,i%2?"#d9c49a":cream)+winRow(x+6,124,2,12,14,6,"#5d6a72")+winRow(x+6,150,2,12,14,6,"#5d6a72")+archRow(x+8,186,1,24,32,0,ink);}).join("")
-      +r(196,64,150,30,"#3a2c4a",4)+'<text x="271" y="87" font-size="21" fill="#ffd76a" text-anchor="middle" font-family="serif" font-weight="bold">商 場</text>'
-      +ln(230,94,230,110,ink,3)+ln(312,94,312,110,ink,3)
-      +car(66,258,.8,"#7a5a3a",true)+bike(300,268,.8)+peopleRow([180,226],266,.95,[red,ink]);
-    break;
-  case "baroque": case "baroque2": /* 迪化街/大溪 */
-    B=ground()+[0,1,2,3].map(function(i){var x=22+i*92,f=[brick,"#c9a86a","#b98a52",brick][i];
-      return r(x,104,84,128,f)+p("M"+x+" 104 q42 -34 84 0 l0 12 l-84 0 Z",f)
-      +c(x+42,88,11,cream)+archRow(x+12,128,2,20,34,14,cream)+archRow(x+10,190,2,24,42,12,ink)
-      +(type==="baroque2"?c(x+42,150,13,gold)+p("M"+(x+30)+" 150 q12 -14 24 0 q-12 10 -24 0",red):r(x+14,168,56,10,red));}).join("")
-      +(type==="baroque"?templeRoof(316,86,76,20,red):p("M0 96 Q120 60 400 84 L400 0 L0 0 Z",green,.35))
-      +peopleRow([70,150,250,330],262,1,[ink,red,greenD,"#5d4a7a"])+bike(196,268,.8)
-      +r(108,238,40,18,gold,2)+r(268,238,40,18,"#a85a3c",2);
-    break;
-  case "palace": /* 圓山 */
-    B=mountains(greenD,green)+p("M60 240 L150 150 L260 150 L350 240 Z",greenD,.85)
-      +r(128,84,154,74,red)+[0,1,2].map(function(i){return templeRoof(118+i*16,88-i*24,174-i*32,20,gold);}).join("")
-      +winRow(142,104,6,13,18,9,cream)+winRow(142,132,6,13,18,9,cream)
-      +waterBand(248,52)+r(0,240,400,10,grey)+car(96,222,.8,"#5d4a38",false)+car(250,222,.8,cream,false)
-      +peopleRow([330],262,.9,[ink]);
-    break;
-  case "rivertown": /* 淡水 */
-    B=p("M0 150 Q130 84 260 128 Q340 152 400 128 L400 300 L0 300 Z",green,.55)
-      +p("M40 128 L64 84 L112 84 L128 128 Z",brick)+p("M58 84 L118 84 L104 62 L72 62 Z",brickD)+winRow(72,96,2,12,16,10,ink)
-      +[0,1,2,3].map(function(i){return streetHouse(140+i*62,168-(i%2)*8,56,48,[brick,"#c9a86a","#b98a52",cream][i]);}).join("")
-      +waterBand(232,68)+boat(226,238,.9)+boat(60,252,.7,"#7a4a2e")
-      +peopleRow([170,320],226,.9,[red,ink])+bike(356,228,.7);
-    break;
-  case "port": case "portcrane": /* 基隆/高雄港 */
-    B=p("M0 200 L0 70 L110 130 L150 200 Z",greenD,.8)+p("M400 200 L400 60 L300 130 L262 200 Z",green,.8)
-      +waterBand(196,64)+boat(150,196,1.5,"#4a3a2c")+r(196,158,44,26,cream)
-      +crane(96,232,1)+crane(300,232,.9)+containers(28,238,3)+containers(292,242,2)
-      +r(0,232,400,68,"#bfa878")
-      +(type==="port"?templeRoof(300,238,84,16,red)+lantern(322,262,.9)+lantern(356,262,.9)+peopleRow([300,338,372],282,.9,[red,ink,greenD])
-                     :p("M336 128 L348 128 L352 84 L332 84 Z",white)+r(334,70,16,14,black)+r(372,96,10,64,grey)+c(377,86,8,"#efe6d2",.7)+car(120,262,.85,"#6d5a40",false));
-    break;
-  case "tower101":
-    B=r(0,0,400,300,"#46364e")+[40,90,320,362,140,268].map(function(x,i){return c(x,34+(i%3)*26,2.4,"#ffe9a8");}).join("")
-      +[0,1,2,3,4,5,6,7].map(function(i){var w=64-i*4.6,x=200-w/2,y=252-(i+1)*27;return p("M"+x+" "+(y+27)+" L"+(x+3)+" "+y+" L"+(x+w-3)+" "+y+" L"+(x+w)+" "+(y+27)+" Z",i%2?"#5d7d5a":"#6d8d62");}).join("")
-      +p("M196 36 L204 36 L201 8 L199 8 Z",gold)+c(200,10,4,"#ffe9a8")
-      +[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6;return ln(306,66,306+Math.cos(a)*40,66+Math.sin(a)*40,"#ffd76a",2.5);}).join("")
-      +[0,1,2,3,4,5,6,7].map(function(i){var a=i*Math.PI/4+.4;return ln(88,92,88+Math.cos(a)*28,92+Math.sin(a)*28,"#e08a7a",2.5);}).join("")
-      +r(0,252,400,48,"#2e2233")+winRow(24,226,4,16,22,10,"#ffd76a")+winRow(306,226,4,16,22,10,"#ffd76a")
-      +peopleRow([70,110,150,250,292,332],278,1,["#e8dcc0",red,gold,"#7d9bb0","#e8dcc0",green]);
-    break;
-  case "stationclock": case "stationgothic": /* 台中/新竹車站 */
-    B=mountains(greenD,green)+ground()
-      +r(58,150,284,82,brick)+r(58,168,284,9,white)+r(58,202,284,9,white)
-      +p("M48 150 L352 150 L322 122 L78 122 Z",roof)
-      +(type==="stationclock"
-        ? r(176,74,48,86,brick)+p("M168 78 L232 78 L214 44 L186 44 Z",roof)+c(200,100,15,white)+ln(200,100,200,89,ink,2.5)+ln(200,100,208,104,ink,2.5)
-        : r(178,66,44,92,brick)+p("M170 70 L230 70 L200 26 Z",roof)+c(200,96,13,white)+ln(200,96,200,86,ink,2.5)+ln(200,96,207,100,ink,2.5)+p("M186 140 q14 -20 28 0 l0 26 l-28 0 Z",cream))
-      +archRow(84,182,3,22,50,16,cream)+archRow(258,182,3,22,50,16,cream)+archRow(188,190,1,24,42,0,ink)
-      +train(268,238,.8,true)+peopleRow([96,140,320],264,1,[ink,red,greenD])+bike(196,268,.75);
-    break;
-  case "clinic": /* 宮原眼科 */
-    B=ground()+waterBand(248,52)+r(0,240,400,9,grey)
-      +r(104,96,196,138,brick)+p("M94 98 L310 98 L282 68 L122 68 Z",roof)
-      +archRow(126,118,4,24,42,16,cream)+archRow(126,178,4,24,52,16,ink)
-      +r(104,162,196,8,white)+tree(56,244,1.1)+tree(350,244,1)
-      +peopleRow([150,214,272],262,1,[white,ink,red])+bike(318,266,.75)+bike(84,266,.75);
-    break;
-  case "roundhouse": /* 扇形車庫 */
-    B=ground("#c2a878")+p("M52 210 A160 160 0 0 1 348 210 L292 210 A104 104 0 0 0 108 210 Z",brick)
-      +p("M44 212 A168 168 0 0 1 356 212 L348 196 A152 152 0 0 0 52 196 Z",roof)
-      +[0,1,2,3,4,5].map(function(i){var a=Math.PI*(0.12+i*0.152),x=200+Math.cos(a)*128,y=212-Math.sin(a)*128;
-        return '<g transform="rotate('+(-(a*180/Math.PI)+90)+' '+x+' '+y+')">'+r(x-15,y-20,30,42,black,3)+c(x,y-26,7,black)+'</g>';}).join("")
-      +c(200,238,34,grey)+c(200,238,26,"#a89a7c")+ln(200,238,140,218,ink,4)+train(168,240,.62,false)
-      +[0,1,2,3,4,5,6].map(function(i){var a=Math.PI*(0.08+i*0.14);return ln(200,238,200+Math.cos(a)*180,238-Math.sin(a)*150,ink,1.6);}).join("")
-      +peopleRow([292,326],268,1,["#4a5a6a",ink]);
-    break;
-  case "buddha":
-    B=p("M0 300 L0 210 Q200 150 400 210 L400 300 Z",greenD,.8)+ground("#bfa878")
-      +c(200,86,27,"#3a332c")+p("M200 108 q-44 6 -48 52 q-2 30 20 38 l56 0 q22 -8 20 -38 q-4 -46 -48 -52 Z","#3a332c")
-      +c(200,86,30,"none")+'<circle cx="200" cy="86" r="34" fill="none" stroke="'+gold+'" stroke-width="3" opacity=".65"/>'
-      +p("M128 214 q72 -26 144 0 q-10 22 -72 22 q-62 0 -72 -22 Z","#8a6a42")
-      +[0,1,2,3,4,5,6].map(function(i){return p("M"+(140+i*20)+" 216 q10 -18 20 0 q-10 8 -20 0 Z",gold);}).join("")
-      +winRow(30,252,4,20,24,8,cream)+winRow(300,252,4,20,24,8,cream)
-      +car(120,266,.8,"#7a5a3a",true)+peopleRow([262,300],272,.9,[red,ink])+tree(56,246,.9)+tree(348,246,.9);
-    break;
-  case "lake": /* 日月潭 */
-    B=mountains(greenD,green)+waterBand(168,132)
-      +p("M158 196 Q200 158 244 196 Q200 210 158 196 Z",greenD)+tree(200,190,.85)
-      +r(8,214,120,16,grey)+[0,1,2,3].map(function(i){return r(20+i*28,196,10,20,grey);}).join("")
-      +boat(262,232,.85)+boat(96,258,.65,"#7a4a2e")+peopleRow([300,332],252,.9,[red,cream]);
-    break;
-  case "forest": /* 阿里山 */
-    B=p("M0 300 L0 60 L170 0 L400 70 L400 300 Z",greenD,.85)
-      +[30,80,330,372].map(function(x){return r(x,120,11,150,"#5d4230")+p("M"+(x-26)+" 150 L"+(x+5)+" 60 L"+(x+37)+" 150 Z",greenD);}).join("")
-      +p("M0 252 Q140 214 260 236 Q340 250 400 232 L400 246 Q300 268 180 252 Q70 238 0 266 Z","#8a7350")
-      +ln(0,256,400,240,ink,2.5)
-      +r(118,196,86,30,black,4)+r(126,178,20,20,black,2)+c(136,232,10,black)+c(182,230,10,black)
-      +'<ellipse cx="252" cy="212" rx="52" ry="17" fill="#9a6a42"/><ellipse cx="302" cy="212" rx="13" ry="17" fill="#c9a06a"/>'
-      +c(302,212,8,"none")+'<circle cx="302" cy="212" r="8" fill="none" stroke="#8a6a42" stroke-width="2"/>'
-      +peopleRow([86,340],262,1,[ink,red]);
-    break;
-  case "confucian": /* 孔廟 */
-    B=ground("#cbb27c")+r(56,150,288,84,"#a83a2c")+templeRoof(46,152,308,34,roof)
-      +templeRoof(140,104,120,24,roof)+r(166,112,68,40,cream)+archRow(178,122,2,18,30,12,ink)
-      +archRow(92,178,2,22,56,18,ink)+archRow(262,178,2,22,56,18,ink)+archRow(188,176,1,26,58,0,ink)
-      +p("M238 300 A74 40 0 0 1 386 300 Z",water)+p("M14 300 A74 40 0 0 1 162 300 Z",water)
-      +peopleRow([120,168,226],262,1,["#3a4a6a",ink,red])+tree(36,244,1)+tree(368,244,1);
-    break;
-  case "fort": /* 安平古堡 */
-    B=ground()+p("M52 238 L78 158 L322 158 L348 238 Z",brickD)
-      +[0,1,2,3,4,5].map(function(i){return r(84+i*40,178+(i%2)*22,26,13,"#7a3c2a");}).join("")
-      +p("M176 158 L186 74 L214 74 L224 158 Z",white)+p("M172 76 L228 76 L200 34 Z",white)
-      +r(192,96,16,24,ink)+r(150,128,100,10,white)+ln(200,34,200,16,ink,2.5)+p("M200 16 l26 6 l-26 7 Z",red)
-      +peopleRow([96,300],262,1,[red,"#5d4a7a"])+bike(332,266,.8)+tree(40,248,1);
-    break;
-  case "dept": /* 林百貨 */
-    B=ground()+streetHouse(16,196,72,40,"#c9a86a")+streetHouse(316,196,72,40,brick)
-      +r(122,74,156,162,"#d9c49a")+r(122,74,156,12,brickD)
-      +[0,1,2,3,4].map(function(i){return winRow(136,96+i*27,5,16,18,11,"#5d6a72");}).join("")
-      +archRow(138,196,3,26,40,16,ink)+r(238,44,34,30,cream)+templeRoof(232,46,46,12,red)+lantern(196,58,.7)
-      +peopleRow([70,110,300,338],264,1,[red,ink,greenD,"#5d4a7a"])+bike(178,270,.75);
-    break;
-  case "warehouse": /* 駁二 */
-    B=waterBand(70,44)+crane(330,150,.75)+ground("#c2a878")
-      +r(52,128,270,104,cream)+p("M42 130 L332 130 L296 94 L78 94 Z",roof)
-      +c(110,168,26,red,.85)+c(168,150,19,gold,.9)+p("M196 196 q30 -44 62 -8 q-30 26 -62 8 Z","#5d7d8a",.9)
-      +p("M84 216 q40 -30 84 -4 l-8 14 l-68 0 Z",green,.85)+c(286,206,15,"#7d5a8a",.9)
-      +archRow(150,196,2,24,36,14,ink)+peopleRow([96,262,306],262,1,[red,ink,"#5d7d8a"])+bike(196,268,.8);
-    break;
-  case "lighthouse": /* 旗津 */
-    B=p("M0 300 L0 190 Q150 120 280 170 L400 210 L400 300 Z",greenD,.8)+waterBand(252,48)
-      +p("M182 176 L192 74 L220 74 L230 176 Z",white)+r(188,52,36,24,black)+p("M184 54 L228 54 L206 32 Z",black)
-      +c(206,64,7,"#ffe9a8")+p("M222 60 L330 30 L330 92 Z","#ffe9a8",.35)
-      +r(96,150,72,46,white)+p("M90 152 L174 152 L156 130 L108 130 Z",roof)+archRow(110,162,2,16,32,12,ink)
-      +boat(262,256,.85)+peopleRow([150,246],238,.9,[ink,red]);
-    break;
-  case "dorm": /* 檜意森活村 */
-    B=ground("#cbb27c")+[0,1,2].map(function(i){var x=26+i*118;
-      return r(x,140,104,84,"#a87c50")+p("M"+(x-8)+" 142 L"+(x+52)+" 104 L"+(x+112)+" 142 Z","#3f3428")
-      +winRow(x+14,158,3,20,26,12,cream)+r(x+38,190,26,34,ink);}).join("")
-      +[0,1,2].map(function(i){return '<ellipse cx="'+(268+i*8)+'" cy="'+(246-i*17)+'" rx="40" ry="11" fill="#9a6a42"/>'
-        +'<ellipse cx="'+(306+i*8)+'" cy="'+(246-i*17)+'" rx="10" ry="11" fill="#c9a06a"/>';}).join("")
-      +ln(0,282,400,268,ink,3)+ln(0,292,400,278,ink,3)
-      +[0,1,2,3,4,5,6,7].map(function(i){return ln(14+i*52,290-i*2,30+i*52,278-i*2,"#5d4230",4);}).join("")
-      +peopleRow([84,150],258,.95,[ink,red])+tree(376,240,.9);
-    break;
-  case "portmountain": /* 花蓮港 */
-    B=p("M0 210 L60 40 L180 110 L270 30 L400 120 L400 210 Z",greenD,.85)
-      +p("M70 300 L110 196 L300 196 L350 300 Z",water)
-      +boat(168,222,1.05)+r(0,232,86,68,"#bfa878")+r(330,232,70,68,"#bfa878")
-      +lantern(40,238,1)+lantern(362,238,1)+peopleRow([30,66,344,378],272,1,[red,ink,greenD,"#5d4a7a"]);
-    break;
-  case "arch": /* 太魯閣牌樓 */
-    B=p("M0 300 L0 30 L120 90 L150 300 Z",greenD,.9)+p("M400 300 L400 20 L286 96 L258 300 Z",green,.9)
-      +p("M168 300 Q200 240 236 300 Z",water)+r(0,252,400,48,"#a89a7c")+ln(0,276,400,276,cream,3)
-      +r(112,128,16,126,red)+r(272,128,16,126,red)+r(188,140,24,114,red)
-      +templeRoof(88,132,224,30,gold)+templeRoof(140,96,120,22,gold)
-      +r(150,104,100,26,cream)+'<text x="200" y="124" font-size="17" fill="'+ink+'" text-anchor="middle" font-family="serif" font-weight="bold">東西橫貫公路</text>'
-      +car(150,258,.85,"#7a5a3a",true)+peopleRow([316],272,.95,[red]);
-    break;
-  case "woodstation": case "ricestation": /* 台東/池上 */
-    B=mountains(greenD,green)
-      +(type==="ricestation"
-        ? r(0,216,400,84,"#a8a04e")+[0,1,2,3,4,5].map(function(i){return ln(0,232+i*13,400,224+i*13,"#8a8438",2.5);}).join("")
-          +tree(64,236,1.25)+pole(330,252,74)+pole(368,248,66)
-        : r(0,222,400,78,"#7d8d4e")+[0,1,2,3,4,5,6].map(function(i){var x=16+i*58;return ln(x,262,x-8,214,greenD,3)+ln(x,262,x+9,216,green,3);}).join("")
-          +ln(352,244,352,168,"#5d4230",5)+p("M352 168 q-34 -18 -52 2 q30 8 52 -2 M352 168 q34 -18 52 2 q-30 8 -52 -2 M352 168 q-6 -34 14 -46 q4 30 -14 46",greenD)
-          +'<path d="M352 170 q-26 4 -38 22 M352 170 q26 4 38 22" fill="none" stroke="'+greenD+'" stroke-width="5" stroke-linecap="round"/>')
-      +r(128,148,140,72,"#a87c50")+p("M116 150 L280 150 L244 116 L152 116 Z","#3f3428")
-      +winRow(144,164,4,20,24,12,cream)+r(186,188,26,32,ink)+r(112,218,172,9,grey)
-      +train(268,240,.78,true)+peopleRow([96,150,320],262,1,[ink,red,greenD])
-      +(type==="ricestation"?c(268,244,13,gold)+person(268,262,1,"#5d6a8a"):"");
-    break;
-  case "alley": /* 剝皮寮 */
-    B=r(318,40,64,180,"#7d9bb0",.8)+winRow(330,58,2,16,20,8,cream)+winRow(330,92,2,16,20,8,cream)+winRow(330,126,2,16,20,8,cream)
-      +ground()+p("M20 300 L120 150 L190 150 L170 300 Z",brick)+p("M380 300 L268 150 L206 150 L240 300 Z","#b06a45")
-      +archRow(52,206,2,24,60,20,ink)+archRow(286,206,2,24,60,20,ink)
-      +lantern(150,168,1)+lantern(196,158,1.1)+lantern(242,168,1)
-      +peopleRow([168,216,262],266,1.05,[red,ink,"#5d7d8a"]);
-    break;
-  case "onsen": /* 北投 */
-    B=p("M0 190 Q120 70 260 110 Q350 134 400 100 L400 300 L0 300 Z",green,.6)+ground("#c2a878")
-      +r(96,150,208,84,brick)+archRow(116,172,5,22,48,14,cream)
-      +r(116,104,168,48,"#a87c50")+p("M104 106 L296 106 L262 76 L138 76 Z","#3f3428")+winRow(132,116,5,18,22,12,cream)
-      +p("M0 262 Q110 246 200 262 Q300 278 400 260 L400 300 L0 300 Z",water)
-      +[70,110,300].map(function(x){return p("M"+x+" 252 q-12 -22 0 -38 q12 -16 2 -32","none")
-        +'<path d="M'+x+' 252 q-12 -22 0 -38 q12 -16 2 -32" fill="none" stroke="#fdf6e0" stroke-width="6" opacity=".75" stroke-linecap="round"/>';}).join("")
-      +peopleRow([150,240],252,.95,[cream,red])+tree(52,244,1)+tree(352,244,1);
-    break;
-  case "market": /* 士林夜市 */
-    B=templeRoof(268,96,118,24,red)+r(292,104,72,44,cream)+archRow(306,116,2,18,32,10,ink)
-      +ground("#8a6f4d")+r(30,120,238,102,brick)+p("M20 122 L278 122 L244 90 L54 90 Z",roof)
-      +archRow(50,150,5,26,58,14,ink)+r(30,140,238,8,white)
-      +[0,1,2,3].map(function(i){var x=44+i*92;return r(x,232,64,34,"#a87c50")+p("M"+(x-6)+" 234 L"+(x+32)+" 212 L"+(x+70)+" 234 Z",red)+lantern(x+32,246,.85);}).join("")
-      +peopleRow([86,178,272,348],282,.95,[cream,red,gold,ink])+bike(318,282,.7);
-    break;
-  case "presidential":
-    B=ground("#c2a878")+r(36,150,328,84,"#e8dcc0")
-      +[0,1,2,3].map(function(i){return r(36,158+i*20,328,9,brick);}).join("")
-      +p("M28 152 L372 152 L336 124 L64 124 Z",roof)
-      +r(172,62,56,96,"#e8dcc0")+[0,1,2,3].map(function(i){return r(172,72+i*20,56,8,brick);}).join("")
-      +p("M164 64 L236 64 L214 30 L186 30 Z",roof)+c(200,96,12,white)+ln(200,96,200,86,ink,2.5)+ln(200,96,207,100,ink,2.5)
-      +winRow(56,168,4,16,24,16,"#5d6a72")+winRow(262,168,4,16,24,16,"#5d6a72")+archRow(188,196,1,24,38,0,ink)
-      +[56,344].map(function(x){return ln(x,252,x,196,"#5d4230",4)+p("M"+x+" 196 q-30 -16 -44 2 q26 6 44 -2 M"+x+" 196 q30 -16 44 2 q-26 6 -44 -2",greenD);}).join("")
-      +car(120,256,.85,black,true)+peopleRow([250,292],264,1,[ink,"#3a4a6a"]);
-    break;
-  case "arcade": /* 三峽 */
-    B=ground()+[0,1,2,3].map(function(i){var x=14+i*96;
-      return r(x,108,88,124,brick)+p("M"+x+" 108 q44 -36 88 0 l0 12 l-88 0 Z",brickD)
-      +c(x+44,90,10,cream)+archRow(x+10,176,2,26,56,12,ink)+winRow(x+16,130,2,18,24,16,cream);}).join("")
-      +ln(196,168,300,168,ink,2.5)+[0,1,2].map(function(i){return p("M"+(206+i*32)+" 168 h26 v52 q-13 8 -26 0 Z","#2e4a7a");}).join("")
-      +peopleRow([70,150,336],264,1,[ink,red,greenD])+r(96,244,38,18,"#a87c50",2)+c(104,268,8,black)+c(128,268,8,black);
-    break;
-  default:
-    B=mountains(greenD,green)+ground()+streetHouse(130,150,140,84,brick)+peopleRow([110,290],262,1,[ink,red]);
-  }
-  var sepia = old?0.55:(mid?0.4:0.28);
-  return '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(q?q.alt:"示意場景")+'">'
-    +'<defs><linearGradient id="sky'+u+'" x1="0" y1="0" x2="0" y2="1">'
-    +'<stop offset="0" stop-color="'+sky1+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient>'
-    +'<filter id="paper'+u+'"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/>'
-    +'<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.14  0 0 0 0.16 0"/></filter></defs>'
-    +r(0,0,400,300,"url(#sky"+u+")")
-    +(type==="tower101"||type==="market"?"":c(336,52,24,"#f2d894",.9)+c(336,52,34,"#f2d894",.3))
-    +B
-    +'<rect x="0" y="0" width="400" height="300" fill="#b07d2b" opacity="'+(sepia*0.16)+'"/>'
-    +'<rect x="0" y="0" width="400" height="300" filter="url(#paper'+u+')"/>'
-    +'<rect x="4" y="4" width="392" height="292" fill="none" stroke="#8a6a42" stroke-width="3" opacity=".55"/>'
-    +'</svg>';
+/* ===== 水彩泛黃場景插圖（原創重繪，images/<id>.jpg） ===== */
+function sceneSVG(q){
+  var id=q?q.id:"hero", alt=q?q.alt:"示意場景";
+  return '<img src="'+(window.SCENE_IMAGES&&window.SCENE_IMAGES[id]||('images/'+id+'.jpg'))+'" alt="'+alt+'" loading="lazy" draggable="false">';
 }
-
 /* ===== 狀態 ===== */
 var LS_KEY="shiguang-liuhen-guest-v1", LS_ONBOARD="shiguang-liuhen-onboarded-v1", LS_THEME="shiguang-liuhen-theme-v1";
 function defaultState(){return {v:1,collected:{},daily:{},makeup:[],makeupDone:{date:"",count:0},
@@ -1017,7 +693,7 @@ function buildScene(){
   }).join("");
   wrap.innerHTML=sceneSVG(q)+markers
     +'<div class="lens" id="lens"><div class="lens-inner" id="lens-inner">'+sceneSVG(q)+"</div></div>"
-    +'<button type="button" class="handle" id="lens-handle" aria-label="放大鏡拖桿：按住拖動，或用方向鍵移動、Enter 收集線索">放大鏡拖桿・按住拖</button>';
+    +'<button type="button" class="handle" id="lens-handle" aria-label="放大鏡拖桿：按住拖動，或用方向鍵移動、Enter 收集線索">拖桿</button>';
   initLens();
 }
 function buildClues(){
