@@ -12,6 +12,8 @@
 <meta name="theme-color" content="#7a1f1f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="script" href="img/hero.js?v=2">
+<link rel="preconnect" href="https://mowen-games-stats.mowen-games.workers.dev" crossorigin>
 <style>
 :root{
   --paper:#f3e7cf; --paper2:#eaddbd; --card:#faf2dd; --ink:#3b2a1a; --muted:#7d6a52;
@@ -188,7 +190,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
   <!-- 首頁 -->
   <main id="view-home">
     <div class="card">
-      <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"></div>
+      <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"><img data-scene="hero" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="示意場景" draggable="false" fetchpriority="high" decoding="async"></div>
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
       <p class="story" style="margin:12px 0 4px">每天一張老場景：按住小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
       <p class="small muted" style="margin:4px 0 0">無註冊、只做匿名總數統計，不記個人，紀錄只存在這台裝置。</p>
@@ -731,17 +733,32 @@ function loadScene(id,cb){
     document.head.appendChild(sc);
   })();
 }
-function hydrateScenes(root){
-  (root||document).querySelectorAll("img[data-scene]:not([data-done])").forEach(function(im){
-    im.setAttribute("data-done","1");
-    loadScene(im.getAttribute("data-scene"),function(src){if(src)im.src=src;});
-  });
+var _lazyIO=null;
+function hydrateOne(im){
+  if(im.getAttribute("data-done")) return;
+  im.setAttribute("data-done","1");
+  var go=function(){ loadScene(im.getAttribute("data-scene"),function(src){if(src)im.src=src;}); };
+  if(im.hasAttribute("data-lazy") && "IntersectionObserver" in window && !window.SCENE_IMAGES[im.getAttribute("data-scene")]){
+    if(!_lazyIO) _lazyIO=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ _lazyIO.unobserve(e.target); e.target._lazyGo&&e.target._lazyGo(); } });
+    },{rootMargin:"300px 0px"});
+    im._lazyGo=go; _lazyIO.observe(im);
+  } else go();
 }
-new MutationObserver(function(){hydrateScenes(document);}).observe(document.documentElement,{childList:true,subtree:true});
-function sceneSVG(q){
+function hydrateScenes(root){
+  root=root||document;
+  if(root.nodeType===1 && root.matches && root.matches("img[data-scene]")) hydrateOne(root);
+  if(root.querySelectorAll) root.querySelectorAll("img[data-scene]:not([data-done])").forEach(hydrateOne);
+}
+new MutationObserver(function(muts){
+  muts.forEach(function(m){
+    m.addedNodes.forEach(function(n){ if(n.nodeType===1) hydrateScenes(n); });
+  });
+}).observe(document.documentElement,{childList:true,subtree:true});
+function sceneSVG(q,lazy){
   var id=q?q.id:"hero", alt=q?q.alt:"示意場景";
   var src=window.SCENE_IMAGES[id]||"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-  return '<img data-scene="'+id+'" src="'+src+'" alt="'+alt+'" draggable="false">';
+  return '<img data-scene="'+id+'"'+(lazy?' data-lazy="1"':"")+' src="'+src+'" alt="'+alt+'" draggable="false" decoding="async">';
 }
 /* ===== 狀態 ===== */
 var LS_KEY="shiguang-liuhen-guest-v1", LS_ONBOARD="shiguang-liuhen-onboarded-v1", LS_THEME="shiguang-liuhen-theme-v1";
@@ -1252,9 +1269,9 @@ function renderAlbum(){
       +'<div class="album-grid">'
       +items.map(function(q){
           var c=state.collected[q.id];
-          if(c) return '<div class="album-item unlocked" role="button" tabindex="0" data-story="'+q.id+'" aria-label="看'+esc(q.name)+'的背景故事">'+sceneSVG(q)
+          if(c) return '<div class="album-item unlocked" role="button" tabindex="0" data-story="'+q.id+'" aria-label="看'+esc(q.name)+'的背景故事">'+sceneSVG(q,true)
             +'<div class="nm">'+esc(q.name)+'</div><div class="yr">'+q.year+" 年・最佳 "+c.best+" 分</div></div>";
-          return '<div class="album-item locked">'+sceneSVG(q)
+          return '<div class="album-item locked">'+sceneSVG(q,true)
             +'<div class="nm">？？？</div><div class="yr">未收集・難度 '+esc(q.diff)+"</div></div>";
         }).join("")
       +"</div>";
@@ -1538,12 +1555,12 @@ $("btn-notify").addEventListener("click",function(){
   var theme="light";
   try{ theme=localStorage.getItem(LS_THEME)||"light"; }catch(e){}
   applyTheme(theme==="dark"?"dark":"light");
-  $("hero-scene").innerHTML=sceneSVG(null);
   refreshDailyPools();
   renderHome();
-  countStat("open");
-  refreshNotifyBtn();
-  maybeOnboard(false);
+  hydrateScenes(document);
+  var later=function(){ countStat("open"); refreshNotifyBtn(); maybeOnboard(false); };
+  if("requestIdleCallback" in window) requestIdleCallback(later,{timeout:2000});
+  else setTimeout(later,0);
 })();
 </script>
 </body>
