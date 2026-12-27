@@ -132,6 +132,34 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 .story-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px;margin:8px 0}
 .story-clues{margin:8px 0;padding-left:22px;line-height:1.9;font-size:15.5px}
 .badge{display:inline-block;border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 12px;font-weight:700;font-size:13.5px}
+/* 節日印章 */
+.festival-banner{display:flex;align-items:center;gap:12px;border:2px dashed var(--gold);border-radius:14px;
+  background:rgba(176,125,43,.14);padding:12px 14px;margin:12px 0;line-height:1.7;box-shadow:var(--shadow)}
+.festival-banner .ficons{font-size:30px;line-height:1;flex:0 0 auto}
+.festival-banner p{margin:0;font-size:15px}
+@keyframes stamp-in{from{opacity:0;transform:scale(1.35) rotate(-10deg)}to{opacity:1;transform:none}}
+.stamp-in{animation:stamp-in .45s ease-out}
+@media(prefers-reduced-motion:reduce){.stamp-in{animation:none}}
+.festival-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:640px){.festival-grid{grid-template-columns:repeat(5,1fr)}}
+.festival-item{border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;background:rgba(176,125,43,.05)}
+.festival-item.earned{background:var(--card);box-shadow:var(--shadow)}
+.festival-item .fname{font-weight:700;font-size:14.5px;margin-top:8px;line-height:1.4}
+.festival-item .fmeta{font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px;word-break:break-word}
+.fstamp-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.fstamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;
+  border:4px double var(--red);border-radius:50%;transform:rotate(-6deg);background:rgba(176,58,46,.06);line-height:1.1}
+.fstamp.multi{width:44px;height:44px}
+.fstamp .fic{font-size:20px}
+.fstamp.multi .fic{font-size:16px}
+.fstamp .fyr{font-size:10px;font-weight:700;letter-spacing:.04em}
+.fstamp.locked{border-color:var(--line);filter:grayscale(1);opacity:.45;background:none}
+.festival-earned{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 2px}
+.festival-earned .fchip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--gold);border-radius:999px;
+  padding:4px 14px 4px 6px;font-weight:700;background:rgba(176,125,43,.12);font-size:15px}
+.festival-earned .fstamp{width:40px;height:40px;border-width:3px}
+.festival-earned .fstamp .fic{font-size:15px}
+.festival-earned .fstamp .fyr{font-size:9px}
 /* 彈窗 */
 .overlay{position:fixed;inset:0;background:rgba(35,20,5,.62);z-index:50;display:grid;place-items:end center;padding:12px}
 .overlay .sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;
@@ -164,6 +192,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
       <p class="story" style="margin:12px 0 4px">每天一張老場景：按住小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
       <p class="small muted" style="margin:4px 0 0">無註冊、只做匿名總數統計，不記個人，紀錄只存在這台裝置。</p>
+      <div id="home-festival"></div>
       <div id="home-notices"></div>
       <div id="home-cta" style="margin-top:14px"></div>
       <div class="btn-grid">
@@ -190,7 +219,8 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
         ② 猜地點（400 分）、猜年份（最高 600 分），滿分 1090。<br>
         ③ 提示每天 3 次，只給方向、扣分。<br>
         ④ 猜錯隔天補考；接近完美解鎖加賽。<br>
-        ⑤ 練習不限次數，不給答案。
+        ⑤ 練習不限次數，不給答案。<br>
+        ⑥ 🎆🧧🏮 節日當天破每日一題、地點答對，得節日印章（共 25 種，刻年份，收在相簿）。
       </p>
       <div class="row" style="margin-top:12px">
         <button class="ghost" id="btn-rewatch">重看三步引導</button>
@@ -239,7 +269,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
   <main id="view-album" class="hidden">
     <div class="card">
       <div class="row spread"><h2 style="margin:0">地標相簿</h2><button class="ghost" data-back>回首頁</button></div>
-      <p class="small muted">正式題、補考與加賽揭曉過的地標會收進相簿，點已解鎖圖卡看背景故事；練習不收錄。未收集的是剪影，集滿一區有徽章。</p>
+      <p class="small muted">正式題、補考與加賽揭曉過的地標會收進相簿，點已解鎖圖卡看背景故事；練習不收錄。未收集的是剪影，集滿一區有徽章。節日印章專區在相簿下方。</p>
       <div id="album-body"></div>
     </div>
   </main>
@@ -266,7 +296,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
       <div id="import-summary"></div>
       <button class="primary" id="btn-import" style="margin-top:10px">檢查紀錄碼</button>
       <h2 style="font-size:16px;margin-top:22px">重置</h2>
-      <p class="small muted">清掉相簿、分數、補考與提示紀錄，回到新手狀態。引導看過的記號也會一併清除。</p>
+      <p class="small muted">清掉相簿、節日印章、分數、補考與提示紀錄，回到新手狀態。引導看過的記號也會一併清除。</p>
       <div id="reset-zone"><button id="btn-reset" style="color:var(--red);border-color:var(--red)">重置全部紀錄</button></div>
     </div>
   </main>
@@ -353,6 +383,143 @@ function enqueueMakeup(queue, item){
 }
 function eligibleMakeup(queue, todayKey){
   return queue.filter(function(x){ return x.availableDate<=todayKey; });
+}
+
+/* ===== 節日印章（25 種；與本機版同一套查表判定） =====
+   節日當天每日一題地點答對得章；同節日同年一枚、跨年再集；
+   同日兩個節日兩枚都發；猜錯不給、補考不補章、加賽與練習不給。
+   每枚刻取得年份，邊框顏色逐年換。
+   農曆與清明／冬至不用 Intl 換算（部分年份差一天），用查證對照表：
+   正月初一 2023–2050（除夕前一天、元宵＋14）、端午／七夕／中秋／重陽
+   2026–2049（鬼門開＝七夕－6、中元＝七夕＋8）、清明／冬至 2025–2050。
+   表外年份回 null（不發章、相簿不顯示下次日期）。 */
+var FESTIVALS=[
+ {id:"newyear",name:"跨年印章",short:"跨年",icon:"🎆",condition:"1 月 1 日完成每日一題，地點答對"},
+ {id:"eve",name:"除夕印章",short:"除夕",icon:"🍲",condition:"除夕（農曆臘月最後一天）完成每日一題，地點答對"},
+ {id:"spring",name:"春節印章",short:"春節",icon:"🧧",condition:"農曆正月初一完成每日一題，地點答對"},
+ {id:"lantern",name:"元宵印章",short:"元宵",icon:"🏮",condition:"農曆正月十五完成每日一題，地點答對"},
+ {id:"valentine",name:"情人節印章",short:"情人節",icon:"💝",condition:"2 月 14 日完成每日一題，地點答對"},
+ {id:"whitevalentine",name:"白色情人節印章",short:"白色情人節",icon:"🤍",condition:"3 月 14 日完成每日一題，地點答對"},
+ {id:"children",name:"兒童節印章",short:"兒童節",icon:"🧸",condition:"4 月 4 日完成每日一題，地點答對"},
+ {id:"qingming",name:"清明印章",short:"清明",icon:"🌿",condition:"清明節氣當天完成每日一題，地點答對"},
+ {id:"labor",name:"勞動節印章",short:"勞動節",icon:"🛠️",condition:"5 月 1 日完成每日一題，地點答對"},
+ {id:"mothers",name:"母親節印章",short:"母親節",icon:"🌷",condition:"五月第二個星期日完成每日一題，地點答對"},
+ {id:"dragonboat",name:"端午印章",short:"端午",icon:"🛶",condition:"農曆五月初五完成每日一題，地點答對"},
+ {id:"ghostgate",name:"鬼門開印章",short:"鬼門開",icon:"👻",condition:"農曆七月初一完成每日一題，地點答對"},
+ {id:"qixi",name:"七夕印章",short:"七夕",icon:"🌌",condition:"農曆七月初七完成每日一題，地點答對"},
+ {id:"fathers",name:"父親節印章",short:"父親節",icon:"👔",condition:"8 月 8 日完成每日一題，地點答對"},
+ {id:"zhongyuan",name:"中元印章",short:"中元",icon:"🕯️",condition:"農曆七月十五完成每日一題，地點答對"},
+ {id:"midautumn",name:"中秋印章",short:"中秋",icon:"🥮",condition:"農曆八月十五完成每日一題，地點答對"},
+ {id:"teachers",name:"教師節印章",short:"教師節",icon:"📚",condition:"9 月 28 日完成每日一題，地點答對"},
+ {id:"national",name:"國慶印章",short:"國慶",icon:"🎊",condition:"10 月 10 日完成每日一題，地點答對"},
+ {id:"chongyang",name:"重陽印章",short:"重陽",icon:"🌼",condition:"農曆九月初九完成每日一題，地點答對"},
+ {id:"retrocession",name:"光復節印章",short:"光復節",icon:"🌅",condition:"10 月 25 日完成每日一題，地點答對"},
+ {id:"halloween",name:"萬聖節印章",short:"萬聖節",icon:"🎃",condition:"10 月 31 日完成每日一題，地點答對"},
+ {id:"thanksgiving",name:"感恩節印章",short:"感恩節",icon:"🦃",condition:"十一月第四個星期四完成每日一題，地點答對"},
+ {id:"dongzhi",name:"冬至印章",short:"冬至",icon:"🥣",condition:"冬至節氣當天完成每日一題，地點答對"},
+ {id:"christmas",name:"聖誕印章",short:"聖誕",icon:"🎄",condition:"12 月 25 日完成每日一題，地點答對"},
+ {id:"constitution",name:"行憲紀念日印章",short:"行憲紀念日",icon:"📜",condition:"12 月 25 日完成每日一題，地點答對"}
+];
+function festivalInfo(id){ for(var i=0;i<FESTIVALS.length;i++) if(FESTIVALS[i].id===id) return FESTIVALS[i]; return FESTIVALS[0]; }
+function isFestivalId(v){ return typeof v==="string" && FESTIVALS.some(function(f){return f.id===v;}); }
+var STAMP_BORDER_COLORS=["#b03a2e","#1f6f5b","#2456a6","#9a6a0a","#6d3b8a","#b35c1e","#0f766e","#9d2449"];
+function stampBorderColor(year){
+  var n=STAMP_BORDER_COLORS.length;
+  return STAMP_BORDER_COLORS[((year%n)+n)%n];
+}
+var FESTIVAL_FIXED={newyear:"01-01",valentine:"02-14",whitevalentine:"03-14",children:"04-04",
+  labor:"05-01",fathers:"08-08",teachers:"09-28",national:"10-10",retrocession:"10-25",
+  halloween:"10-31",christmas:"12-25",constitution:"12-25"};
+var LUNAR_NEW_YEAR={2023:"01-22",2024:"02-10",2025:"01-29",2026:"02-17",2027:"02-06",2028:"01-26",
+  2029:"02-13",2030:"02-03",2031:"01-23",2032:"02-11",2033:"01-31",2034:"02-19",2035:"02-08",
+  2036:"01-28",2037:"02-15",2038:"02-04",2039:"01-24",2040:"02-12",2041:"02-01",2042:"01-22",
+  2043:"02-10",2044:"01-30",2045:"02-17",2046:"02-06",2047:"01-26",2048:"02-14",2049:"02-02",2050:"01-23"};
+var DRAGON_BOAT={2026:"06-19",2027:"06-09",2028:"05-28",2029:"06-16",2030:"06-05",2031:"06-24",
+  2032:"06-12",2033:"06-01",2034:"06-20",2035:"06-10",2036:"05-30",2037:"06-18",2038:"06-07",
+  2039:"05-27",2040:"06-14",2041:"06-03",2042:"06-22",2043:"06-11",2044:"05-31",2045:"06-19",
+  2046:"06-08",2047:"05-29",2048:"06-15",2049:"06-04"};
+var QIXI={2026:"08-19",2027:"08-08",2028:"08-26",2029:"08-16",2030:"08-05",2031:"08-24",
+  2032:"08-12",2033:"08-01",2034:"08-20",2035:"08-10",2036:"08-28",2037:"08-17",2038:"08-07",
+  2039:"08-26",2040:"08-14",2041:"08-03",2042:"08-22",2043:"08-11",2044:"07-31",2045:"08-19",
+  2046:"08-08",2047:"08-27",2048:"08-16",2049:"08-05"};
+var MID_AUTUMN={2026:"09-25",2027:"09-15",2028:"10-03",2029:"09-22",2030:"09-12",2031:"10-01",
+  2032:"09-19",2033:"09-08",2034:"09-27",2035:"09-16",2036:"10-04",2037:"09-24",2038:"09-13",
+  2039:"10-02",2040:"09-20",2041:"09-10",2042:"09-28",2043:"09-17",2044:"10-05",2045:"09-25",
+  2046:"09-15",2047:"10-04",2048:"09-22",2049:"09-11"};
+var CHONGYANG={2026:"10-18",2027:"10-08",2028:"10-26",2029:"10-16",2030:"10-05",2031:"10-24",
+  2032:"10-12",2033:"10-01",2034:"10-20",2035:"10-09",2036:"10-27",2037:"10-17",2038:"10-07",
+  2039:"10-26",2040:"10-14",2041:"10-03",2042:"10-22",2043:"10-11",2044:"10-29",2045:"10-18",
+  2046:"10-08",2047:"10-27",2048:"10-16",2049:"10-05"};
+var QINGMING={2025:"04-04",2026:"04-05",2027:"04-05",2028:"04-04",2029:"04-04",2030:"04-05",
+  2031:"04-05",2032:"04-04",2033:"04-04",2034:"04-05",2035:"04-05",2036:"04-04",2037:"04-04",
+  2038:"04-05",2039:"04-05",2040:"04-04",2041:"04-04",2042:"04-04",2043:"04-05",2044:"04-04",
+  2045:"04-04",2046:"04-04",2047:"04-05",2048:"04-04",2049:"04-04",2050:"04-04"};
+var DONGZHI={2025:"12-21",2026:"12-22",2027:"12-22",2028:"12-21",2029:"12-21",2030:"12-22",
+  2031:"12-22",2032:"12-21",2033:"12-21",2034:"12-22",2035:"12-22",2036:"12-21",2037:"12-21",
+  2038:"12-22",2039:"12-22",2040:"12-21",2041:"12-21",2042:"12-22",2043:"12-22",2044:"12-21",
+  2045:"12-21",2046:"12-22",2047:"12-22",2048:"12-21",2049:"12-21",2050:"12-22"};
+function shiftDateStr(date,delta){ return keyOfDays(daysOfKey(date)+delta); }
+function nthWeekdayOfMonth(year,month,weekday,n){
+  var first=new Date(Date.UTC(year,month-1,1));
+  var offset=(weekday-first.getUTCDay()+7)%7;
+  var day=1+offset+(n-1)*7;
+  return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+}
+function festivalDateInYear(id,year){
+  var fixed=FESTIVAL_FIXED[id];
+  if(fixed) return year+"-"+fixed;
+  var mmdd;
+  switch(id){
+    case "mothers": return nthWeekdayOfMonth(year,5,0,2);
+    case "thanksgiving": return nthWeekdayOfMonth(year,11,4,4);
+    case "qingming": mmdd=QINGMING[year]; return mmdd?year+"-"+mmdd:null;
+    case "dongzhi": mmdd=DONGZHI[year]; return mmdd?year+"-"+mmdd:null;
+    case "dragonboat": mmdd=DRAGON_BOAT[year]; return mmdd?year+"-"+mmdd:null;
+    case "midautumn": mmdd=MID_AUTUMN[year]; return mmdd?year+"-"+mmdd:null;
+    case "chongyang": mmdd=CHONGYANG[year]; return mmdd?year+"-"+mmdd:null;
+    case "qixi": case "ghostgate": case "zhongyuan":
+      mmdd=QIXI[year]; if(!mmdd) return null;
+      if(id==="qixi") return year+"-"+mmdd;
+      return shiftDateStr(year+"-"+mmdd, id==="ghostgate"?-6:8);
+    case "eve": case "spring": case "lantern":
+      mmdd=LUNAR_NEW_YEAR[year]; if(!mmdd) return null;
+      if(id==="spring") return year+"-"+mmdd;
+      return shiftDateStr(year+"-"+mmdd, id==="eve"?-1:14);
+    default: return null;
+  }
+}
+function festivalsOn(date){
+  var year=+String(date).slice(0,4);
+  if(!isFinite(year)) return [];
+  var hits=[];
+  FESTIVALS.forEach(function(f){
+    if(festivalDateInYear(f.id,year)===date) hits.push({id:f.id,year:year});
+  });
+  return hits;
+}
+function nextFestivalDate(id,today){
+  var year=+String(today).slice(0,4);
+  var thisYear=festivalDateInYear(id,year);
+  if(thisYear && thisYear>=today) return thisYear;
+  return festivalDateInYear(id,year+1);
+}
+/* 舊存檔／舊紀錄碼沒有 festivalStamps 欄位時補空陣列；壞資料逐筆清洗去重 */
+function sanitizeFestivalStamps(raw){
+  var out=[], seen={};
+  if(!Array.isArray(raw)) return out;
+  raw.forEach(function(item){
+    if(!item||typeof item!=="object") return;
+    var year=Math.trunc(+item.year);
+    var earnedDate=typeof item.earnedDate==="string"?item.earnedDate:"";
+    if(!isFestivalId(item.festivalId)) return;
+    if(!(year>=2020&&year<=2100)) return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(earnedDate)) return;
+    var key=item.festivalId+"-"+year;
+    if(seen[key]) return;
+    seen[key]=true;
+    out.push({festivalId:item.festivalId,year:year,earnedDate:earnedDate});
+  });
+  return out;
 }
 /*PURE-END*/
 
@@ -580,7 +747,7 @@ function sceneSVG(q){
 var LS_KEY="shiguang-liuhen-guest-v1", LS_ONBOARD="shiguang-liuhen-onboarded-v1", LS_THEME="shiguang-liuhen-theme-v1";
 function defaultState(){return {v:1,collected:{},daily:{},makeup:[],makeupDone:{date:"",count:0},
   hints:{date:"",left:3},totalScore:0,correct:0,perfect:0,streak:0,lastDaily:"",
-  practiceDone:false,formalPlayed:false,notices:[]};}
+  practiceDone:false,formalPlayed:false,notices:[],festivalStamps:[]};}
 function sanitize(s){
   var d=defaultState(); if(!s||typeof s!=="object") return d;
   for(var k in d){ if(s[k]!==undefined) d[k]=s[k]; }
@@ -588,6 +755,7 @@ function sanitize(s){
   if(!d.daily||typeof d.daily!=="object")d.daily={};
   if(!Array.isArray(d.makeup))d.makeup=[];
   if(!Array.isArray(d.notices))d.notices=[];
+  d.festivalStamps=sanitizeFestivalStamps(d.festivalStamps);
   if(!d.hints||typeof d.hints.left!=="number")d.hints={date:"",left:3};
   if(!d.makeupDone||typeof d.makeupDone.count!=="number")d.makeupDone={date:"",count:0};
   return d;
@@ -596,6 +764,19 @@ var state;
 try{ state=sanitize(JSON.parse(localStorage.getItem(LS_KEY)||"null")); }catch(e){ state=defaultState(); }
 function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){} }
 function todayKey(){ return dateKeyOf(new Date()); }
+/* 節日印章發放：只接每日一題地點答對；回傳這次新得的印章 id 陣列 */
+function festivalKinds(){ var seen={}; state.festivalStamps.forEach(function(st){seen[st.festivalId]=true;}); return Object.keys(seen).length; }
+function awardFestivalStamps(date){
+  var earned=[];
+  festivalsOn(date).forEach(function(f){
+    var has=state.festivalStamps.some(function(st){return st.festivalId===f.id&&st.year===f.year;});
+    if(!has){
+      state.festivalStamps.push({festivalId:f.id,year:f.year,earnedDate:date});
+      earned.push(f.id);
+    }
+  });
+  return earned;
+}
 /* ===== 匿名總數統計（只記日期與總數，不記個人；同裝置當天各一次） ===== */
 function countStat(event){
   try{
@@ -656,6 +837,29 @@ function renderHome(){
       +'<br><button class="ghost" id="btn-dismiss-notices" style="min-height:38px;padding:5px 12px;margin-top:6px">知道了</button></div>';
   }
   $("home-notices").innerHTML=html;
+  /* 節日橫幅：節日當天才出現；今日一題已破但印章未入袋（舊版先玩）時補發 */
+  var todayFests=festivalsOn(t);
+  if(rec && rec.status==="done" && todayFests.length){
+    if(awardFestivalStamps(t).length) save();
+  }
+  var pendingFests=todayFests.filter(function(f){
+    return !state.festivalStamps.some(function(st){return st.festivalId===f.id&&st.year===f.year;});
+  });
+  if(todayFests.length){
+    var finfos=todayFests.map(function(f){return festivalInfo(f.id);});
+    var pinfos=pendingFests.map(function(f){return festivalInfo(f.id);});
+    var fmsg = pinfos.length===0
+      ? finfos.map(function(f){return "「"+f.name+"」";}).join("、")+"已入袋，收在相簿節日印章專區。"
+      : rec
+        ? "今日一題未破案，"+pinfos.map(function(f){return "「"+f.name+"」";}).join("、")+"今年先錯過，明天補考不補章。"
+        : "完成今日一題、地點答對，得"+pinfos.map(function(f){return "「"+f.name+"」";}).join("、")+"，收進相簿。";
+    $("home-festival").innerHTML='<div class="festival-banner stamp-in" role="status" aria-label="今天是'
+      +esc(finfos.map(function(f){return f.short;}).join("、"))+'，節日印章提示">'
+      +'<span class="ficons" aria-hidden="true">'+finfos.map(function(f){return f.icon;}).join("")+"</span>"
+      +"<p><strong>今天是"+esc(finfos.map(function(f){return f.short;}).join("＋"))+"！</strong> "+esc(fmsg)+"</p></div>";
+  }else{
+    $("home-festival").innerHTML="";
+  }
   var dn=$("btn-dismiss-notices");
   if(dn) dn.addEventListener("click",function(){state.notices=[];save();renderHome();});
 
@@ -679,14 +883,15 @@ function renderHome(){
   var cp=$("cta-practice"); if(cp) cp.addEventListener("click",startPractice);
   var cm=$("cta-makeup"); if(cm) cm.addEventListener("click",startMakeup);
 
-  $("album-count").textContent="已收集 "+collectedCount()+" / 36";
+  $("album-count").textContent="已收集 "+collectedCount()+" / 36・節日印章 "+festivalKinds()+" / "+FESTIVALS.length;
   $("makeup-count").textContent= state.makeup.length===0 ? "目前沒有待補考"
     : "待補考 "+state.makeup.length+" 題"+(elig.length? "・今日可考 "+Math.min(elig.length,MAKEUP_PER_DAY-state.makeupDone.count)+" 題":"・明日可考");
   $("st-total").textContent=state.totalScore;
   $("st-streak").textContent=state.streak;
   $("st-correct").textContent=state.correct;
   $("st-perfect").textContent=state.perfect;
-  $("st-hints").textContent="今日提示剩 "+state.hints.left+" 次（每天 3 次，加賽補 1 次）・補考清單 "+state.makeup.length+" / 9 題";
+  $("st-hints").textContent="今日提示剩 "+state.hints.left+" 次（每天 3 次，加賽補 1 次）・補考清單 "+state.makeup.length+" / 9 題"
+    +(festivalKinds()>0?"・節日印章 "+festivalKinds()+"／"+FESTIVALS.length+" 種":"");
 }
 $("btn-practice").addEventListener("click",function(){startPractice();});
 $("btn-album").addEventListener("click",function(){show("album");});
@@ -907,7 +1112,7 @@ $("btn-submit").addEventListener("click",function(){
   var sc=scoreCalc({locationCorrect:correct,guessYear:S.year,answerYear:q.year,
     clues:S.clueCount,hintCost:S.hintCost,formal:(S.mode==="daily"||S.mode==="bonus")});
   var near=isNearPerfect({locationCorrect:correct,guessYear:S.year,answerYear:q.year,clues:S.clueCount});
-  var finalScore=null, revealed=false, pending=false, autoNotes=[];
+  var finalScore=null, revealed=false, pending=false, autoNotes=[], festivalStampsEarned=[];
 
   if(S.mode==="practice"){
     revealed=false; finalScore=null; state.practiceDone=true;
@@ -939,6 +1144,7 @@ $("btn-submit").addEventListener("click",function(){
         state.notices=state.notices.concat(autoNotes);
       }
       if(S.mode==="daily"){
+        if(correct) festivalStampsEarned=awardFestivalStamps(t);
         state.daily[t]={qid:q.id,status:pending?"pending":"done",score:pending?null:finalScore};
         if(state.lastDaily!==t){
           state.streak = (state.lastDaily===keyOfDays(daysOfKey(t)-1)) ? state.streak+1 : 1;
@@ -951,7 +1157,7 @@ $("btn-submit").addEventListener("click",function(){
   if(S.mode==="daily") countStat("complete");
   renderResult({q:q,mode:S.mode,correct:correct,sc:sc,near:near,finalScore:finalScore,
     revealed:revealed,pending:pending,autoNotes:autoNotes,guessYear:S.year,selected:S.selected,
-    clueCount:S.clueCount,chain:S.chain,chainUsed:S.chainUsed});
+    clueCount:S.clueCount,chain:S.chain,chainUsed:S.chainUsed,festivalStamps:festivalStampsEarned});
   S=null;
 });
 function renderResult(R){
@@ -963,11 +1169,21 @@ function renderResult(R){
       +'<p class="story">練習不給答案，也不進相簿。<br>線索收集 '+R.clueCount+' / 3 條，正式題才揭曉故事。</p></div>';
   }else if(R.pending){
     head='<div style="text-align:center"><span class="stamp">待補考</span>'
-      +'<p class="story">地點猜錯了——先不揭曉答案、故事與分數。<br>這題已排入<b>明日補考</b>，答對補一半分數，再錯就揭曉結案。</p></div>';
+      +'<p class="story">地點猜錯了——先不揭曉答案、故事與分數。<br>這題已排入<b>明日補考</b>，答對補一半分數，再錯就揭曉結案。'
+      +(festivalsOn(todayKey()).length?"<br>今天是節日，但地點未答對，節日印章今年先錯過，明天補考不補章。":"")
+      +'</p></div>';
   }else{
     head='<div style="text-align:center"><span class="stamp'+(R.sc.perfect?" gold":"")+'">'+esc(rating)+'</span>'
       +'<div class="score-big">'+R.finalScore+'<span style="font-size:20px" class="muted"> 分</span></div>'
       +(R.sc.perfect?'<p style="color:var(--gold);font-weight:700;margin:2px 0">正式局真百分百（1090）＋100，神探印章入袋！</p>':"")
+      +((R.festivalStamps&&R.festivalStamps.length)
+        ? '<div class="festival-earned stamp-in" role="status">'+R.festivalStamps.map(function(id){
+            var fi=festivalInfo(id), yr=todayKey().slice(0,4), col=stampBorderColor(+yr);
+            return '<span class="fchip"><span class="fstamp" style="border-color:'+col+'" aria-hidden="true">'
+              +'<span class="fic">'+fi.icon+'</span><span class="fyr" style="color:'+col+'">'+yr+"</span></span>"
+              +"節日印章入袋：「"+esc(fi.name)+"」已收進相簿！</span>";
+          }).join("")+"</div>"
+        : "")
       +(R.mode==="makeup"&&R.correct?'<p class="muted" style="margin:2px 0">補考答對，分數補一半。</p>':"")
       +(R.mode==="makeup"&&!R.correct?'<p class="muted" style="margin:2px 0">補考再錯，揭曉結案，這題進相簿了。</p>':"")
       +"</div>";
@@ -993,7 +1209,9 @@ function renderResult(R){
     ? "《時光留痕——老場景偵探》練習模式\n不限次數、不給答案，線索 "+R.clueCount+"/3。\n每日一題，你也來猜。"
     : R.pending
     ? "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n地點猜錯，答案未揭曉，已排入明日補考。\n線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n每日一題，你也來猜。"
-    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n每日一題，你也來猜。";
+    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分"
+      +((R.festivalStamps&&R.festivalStamps.length)?"\n"+R.festivalStamps.map(function(id){var fi=festivalInfo(id);return fi.icon+" 節日印章入袋："+fi.name+"（"+todayKey().slice(0,4)+"）";}).join("\n"):"")
+      +"\n每日一題，你也來猜。";
   body+='<div style="margin-top:16px;display:grid;gap:10px">'
     +(canBonus?'<button class="primary big" id="btn-bonus">接近完美！進入加賽連鎖（提示 +1）</button>':"")
     +(R.mode==="practice"?'<button class="primary big" id="btn-practice-again">再練一題</button>':"")
@@ -1041,6 +1259,39 @@ function renderAlbum(){
         }).join("")
       +"</div>";
   });
+  /* 節日印章專區：25 種全顯示，未取得顯示剪影＋條件＋下次日期 */
+  var t=todayKey(), fk=festivalKinds(), fcomplete=fk>=FESTIVALS.length;
+  html+='<h3 style="margin:24px 0 4px">🏮 節日印章專區 <span class="small muted" style="font-weight:400">已集 '+fk+"／"+FESTIVALS.length+" 種</span>"
+    +(fcomplete?' <span class="badge">🏅 '+FESTIVALS.length+" 種集滿！</span>":"")+"</h3>"
+    +'<p class="small muted" style="margin:0 0 10px">'
+    +(fcomplete
+      ? FESTIVALS.length+" 種節日印章都到齊了——同一節日每年還可再集一枚，邊框顏色逐年換。"
+      : "節日當天完成每日一題、地點答對得章；同一節日每年可再集一枚，印章刻年份、邊框逐年換色。猜錯不給、補考不補章、加賽與練習不給。")
+    +'</p><div class="festival-grid">'
+    +FESTIVALS.map(function(f){
+        var years=state.festivalStamps.filter(function(st){return st.festivalId===f.id;})
+          .map(function(st){return st.year;}).sort(function(a,b){return a-b;});
+        var earned=years.length>0, next=nextFestivalDate(f.id,t);
+        var aria=earned
+          ? f.name+"，已取得 "+years.join("、")+" 年，共 "+years.length+" 枚"
+          : f.name+"，未取得。"+f.condition+(next?"，下次 "+next:"");
+        var stampsHtml=earned
+          ? '<div class="fstamp-row" aria-hidden="true">'+years.map(function(year){
+              var col=stampBorderColor(year);
+              return '<span class="fstamp'+(years.length>1?" multi":"")+'" style="border-color:'+col+'">'
+                +'<span class="fic">'+f.icon+'</span><span class="fyr" style="color:'+col+'">'+year+"</span></span>";
+            }).join("")+"</div>"
+          : '<div class="fstamp-row" aria-hidden="true"><span class="fstamp locked"><span class="fic">'+f.icon+"</span></span></div>";
+        return '<div class="festival-item'+(earned?" earned":"")+'" aria-label="'+esc(aria)+'">'
+          +stampsHtml
+          +'<div class="fname">'+esc(f.name)+"</div>"
+          +'<div class="fmeta">'+(earned
+              ? "共 "+years.length+" 枚"+(next?'<span style="display:block">下次 '+esc(next)+"</span>":"")
+              : "未取得<span style=\"display:block\">"+esc(f.condition)+"</span>"
+                +(next?'<span style="display:block">下次 '+esc(next)+"</span>":""))
+          +"</div></div>";
+      }).join("")
+    +"</div>";
   $("album-body").innerHTML=html;
   $("album-body").querySelectorAll("[data-story]").forEach(function(el){
     el.addEventListener("click",function(){showStoryCard(el.getAttribute("data-story"),el);});
@@ -1138,6 +1389,7 @@ $("btn-import").addEventListener("click",function(){
     pendingImport=payload;
     $("import-summary").innerHTML='<div class="notice">紀錄碼檢查通過（校驗正確）。<br>'
       +"相簿 "+got+" / 36・累計 "+(s.totalScore||0)+" 分・猜對 "+(s.correct||0)+" 題・神探印章 "+(s.perfect||0)
+      +(s.festivalStamps.length?"・節日印章 "+s.festivalStamps.length+" 枚":"")
       +"・補考待考 "+s.makeup.length+" 題・連續 "+(s.streak||0)+" 天"
       +(payload.exportedAt?"<br>匯出時間："+esc(String(payload.exportedAt).slice(0,10)):"")
       +"<br>還原會<b>覆蓋</b>目前這台裝置的紀錄，確認後再按一次。</div>";
@@ -1149,7 +1401,7 @@ $("btn-import").addEventListener("click",function(){
 function bindReset(){
   var b=$("btn-reset"); if(!b) return;
   b.addEventListener("click",function(){
-    $("reset-zone").innerHTML='<div class="notice">真的要重置嗎？相簿、分數、補考與連續天數都會清掉，無法復原（除非你先匯出紀錄碼）。</div>'
+    $("reset-zone").innerHTML='<div class="notice">真的要重置嗎？相簿、節日印章、分數、補考與連續天數都會清掉，無法復原（除非你先匯出紀錄碼）。</div>'
       +'<div class="row"><button id="btn-reset-yes" style="color:#fff;background:var(--red);border-color:var(--red);font-weight:700">確認重置</button>'
       +'<button id="btn-reset-no">取消</button></div>';
     $("btn-reset-yes").addEventListener("click",function(){
