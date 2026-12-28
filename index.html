@@ -199,7 +199,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
       <div id="home-cta" style="margin-top:14px"></div>
       <div class="btn-grid">
         <button id="btn-practice">練習模式<br><span class="small muted">不限次數・不給答案</span></button>
-        <button id="btn-album">地標相簿<br><span class="small muted" id="album-count">已收集 0 / 36</span></button>
+        <button id="btn-album">地標相簿<br><span class="small muted" id="album-count">已收集 0 / 37</span></button>
         <button id="btn-makeup">補考清單<br><span class="small muted" id="makeup-count">目前沒有待補考</span></button>
         <button id="btn-records">紀錄碼<br><span class="small muted">匯出・匯入・重置</span></button>
       </div>
@@ -317,11 +317,11 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
 "use strict";
 /*PURE-BEGIN*/
 /* ===== 純邏輯（可獨立驗證） ===== */
-var TOTAL_Q = 36;
+var TOTAL_Q = 37;
 function dateKeyOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function daysOfKey(key){ var p=key.split("-"); return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); }
 function keyOfDays(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); }
-/* 每日一題：日期天數*5+3 mod 36，全世界同一天同一題 */
+/* 每日一題：日期天數*5+3 mod 37，全世界同一天同一題 */
 function dailyIndex(dateKey){ var n=daysOfKey(dateKey)*5+3; return ((n%TOTAL_Q)+TOTAL_Q)%TOTAL_Q; }
 /* 計分：地點400 + 年份 round(600*exp(-差/18)) + 線索30/條 − 提示；滿分1090 */
 function scoreCalc(o){
@@ -525,7 +525,7 @@ function sanitizeFestivalStamps(raw){
 }
 /*PURE-END*/
 
-/* ===== 題庫 36 題 =====
+/* ===== 題庫 37 題 =====
    [id, 地標, 年, 區, 難度, 四選項, alt, 三線索, 熱點[標籤,x%,y%], 故事, 來源標籤, 來源URL, 場景型] */
 var QUESTIONS=[
 ["ximen","西門紅樓",1908,"北","簡單",["西門紅樓","迪化街","艋舺龍山寺","鹿港老街"],"紅磚八角樓前的市集與人力車",
@@ -707,7 +707,12 @@ var QUESTIONS=[
  ["連綿的紅磚拱廊騎樓，牌樓山牆華麗","店門口晾著靛藍染布，布面隨風垂落","手推車載著茶箱，商人穿長衫站在騎樓下"],
  [["紅磚拱廊",44,48],["靛藍染布",64,70],["手推車商人",30,80]],
  "三峽老街 18 世紀中葉形成，靠染布、茶葉與樟腦繁榮，1895 年曾遭焚毀重建。1916 年市區改正，住民自費把街屋改成仿歐風巴洛克立面與紅磚拱廊，保留至今。",
- "國家文化記憶庫線上策展","https://curation.culture.tw/curation/public?id=5624","arcade"]
+ "國家文化記憶庫線上策展","https://curation.culture.tw/curation/public?id=5624","arcade"],
+["ludao","綠島燈塔",1939,"東","中等",["旗津燈塔","綠島燈塔","花蓮港","台東舊站"],"海岬草坡上的白色圓形燈塔與守塔人小屋",
+ ["白色圓形混凝土塔身，塔頂是黑色燈室與欄杆","塔旁一棟瓦頂守塔人小屋，牆面刷白","礁岩海灣裡一艘木造小漁船，岸邊居民戴草帽走土路"],
+ [["白色燈塔",62,35],["守塔人小屋",47,52],["木造漁船",86,88]],
+ "1937 年美國郵輪「胡佛總統號」在綠島海域觸礁，船上 800 餘人被綠島居民救起。美國紅十字會為感謝救難義舉捐款興建燈塔，1939 年完工啟用，白塔立在島嶼西北角的海岬上，守護往來船隻至今。",
+ "交通部航港局","https://www.motcmpb.gov.tw/Lighthouse/Detail/0f7fc388-46d2-41d0-a1c5-44a561e7fdf7?SiteId=1&NodeId=50091","lighthouse"]
 ];
 var Q = QUESTIONS.map(function(a){
   return {id:a[0],name:a[1],year:a[2],region:a[3],diff:a[4],options:a[5],alt:a[6],clues:a[7],
@@ -715,7 +720,7 @@ var Q = QUESTIONS.map(function(a){
     story:a[9],srcLabel:a[10],srcUrl:a[11],scene:a[12]};
 });
 var QBY={}; Q.forEach(function(q){QBY[q.id]=q;});
-var REGIONS=[["北","北部",17],["中","中部",6],["南","南部",9],["東","東部",4]];
+var REGIONS=[["北","北部",17],["中","中部",6],["南","南部",9],["東","東部",5]];
 
 /* ===== 水彩泛黃場景插圖（原創重繪，images/<id>.jpg） ===== */
 window.SCENE_IMAGES=window.SCENE_IMAGES||{};
@@ -900,7 +905,7 @@ function renderHome(){
   var cp=$("cta-practice"); if(cp) cp.addEventListener("click",startPractice);
   var cm=$("cta-makeup"); if(cm) cm.addEventListener("click",startMakeup);
 
-  $("album-count").textContent="已收集 "+collectedCount()+" / 36・節日印章 "+festivalKinds()+" / "+FESTIVALS.length;
+  $("album-count").textContent="已收集 "+collectedCount()+" / 37・節日印章 "+festivalKinds()+" / "+FESTIVALS.length;
   $("makeup-count").textContent= state.makeup.length===0 ? "目前沒有待補考"
     : "待補考 "+state.makeup.length+" 題"+(elig.length? "・今日可考 "+Math.min(elig.length,MAKEUP_PER_DAY-state.makeupDone.count)+" 題":"・明日可考");
   $("st-total").textContent=state.totalScore;
@@ -1225,8 +1230,8 @@ function renderResult(R){
   var share = R.mode==="practice"
     ? "《時光留痕——老場景偵探》練習模式\n不限次數、不給答案，線索 "+R.clueCount+"/3。\n每日一題，你也來猜。"
     : R.pending
-    ? "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n地點猜錯，答案未揭曉，已排入明日補考。\n線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分\n每日一題，你也來猜。"
-    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/36・累計 "+state.totalScore+" 分"
+    ? "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n地點猜錯，答案未揭曉，已排入明日補考。\n線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/37・累計 "+state.totalScore+" 分\n每日一題，你也來猜。"
+    : "《時光留痕——老場景偵探》"+todayKey()+" "+MODE_LABEL[R.mode]+"\n"+q.name+"（"+q.year+"）・"+R.finalScore+" 分・評級「"+rating+"」\n年份差 "+R.sc.yearDiff+" 年・線索 "+R.clueCount+"/3・相簿 "+collectedCount()+"/37・累計 "+state.totalScore+" 分"
       +((R.festivalStamps&&R.festivalStamps.length)?"\n"+R.festivalStamps.map(function(id){var fi=festivalInfo(id);return fi.icon+" 節日印章入袋："+fi.name+"（"+todayKey().slice(0,4)+"）";}).join("\n"):"")
       +"\n每日一題，你也來猜。";
   body+='<div style="margin-top:16px;display:grid;gap:10px">'
@@ -1246,7 +1251,7 @@ function renderResult(R){
     refreshDailyPools();
     state.hints.left=Math.min(9,state.hints.left+1); save();
     var pool=Q.filter(function(x){return !R.chainUsed[x.id] && x.id!==q.id;});
-    if(!pool.length){ toast("題庫 36 題全數連鎖完畢，神探！"); show("home"); return; }
+    if(!pool.length){ toast("題庫 37 題全數連鎖完畢，神探！"); show("home"); return; }
     var next=pool[Math.floor(Math.random()*pool.length)];
     var used=Object.assign({},R.chainUsed); used[q.id]=true;
     startGame("bonus",next.id,{n:((R.chain&&R.chain.n)||0)+1,used:used});
@@ -1405,7 +1410,7 @@ $("btn-import").addEventListener("click",function(){
     var got=Object.keys(s.collected).filter(function(id){return QBY[id];}).length;
     pendingImport=payload;
     $("import-summary").innerHTML='<div class="notice">紀錄碼檢查通過（校驗正確）。<br>'
-      +"相簿 "+got+" / 36・累計 "+(s.totalScore||0)+" 分・猜對 "+(s.correct||0)+" 題・神探印章 "+(s.perfect||0)
+      +"相簿 "+got+" / 37・累計 "+(s.totalScore||0)+" 分・猜對 "+(s.correct||0)+" 題・神探印章 "+(s.perfect||0)
       +(s.festivalStamps.length?"・節日印章 "+s.festivalStamps.length+" 枚":"")
       +"・補考待考 "+s.makeup.length+" 題・連續 "+(s.streak||0)+" 天"
       +(payload.exportedAt?"<br>匯出時間："+esc(String(payload.exportedAt).slice(0,10)):"")
