@@ -321,8 +321,57 @@ var TOTAL_Q = 37;
 function dateKeyOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function daysOfKey(key){ var p=key.split("-"); return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); }
 function keyOfDays(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); }
-/* 每日一題：日期天數*5+3 mod 37，全世界同一天同一題 */
-function dailyIndex(dateKey){ var n=daysOfKey(dateKey)*5+3; return ((n%TOTAL_Q)+TOTAL_Q)%TOTAL_Q; }
+/* 每日一題穩定排程（2026-12-29 修撞補考）：全世界同一天同一題。
+   不再用 mod 題庫總數——加題會讓公式移位（36→37 時 12-29 撞上 12-28
+   的鹿港老街、原定迪化街被跳過）。改固定順序＋首登插入：
+   - epoch 2026-12-26 起，base order 為原公式 mod36 的 36 題順序，永不改。
+   - insertion 當天出該題，base 順序延後一天、不跳題；base 週期走完後，
+     期間首登的新題依首登順序接在下一週期尾端，之後每週期都出現。
+   - 未來加題：題目 append 到題庫尾端，並在此新增一筆 insertion
+     （首登日至少加題後 7 天、與其他 insertion 不同日、joinNextCycle:true）；
+     不得改 epoch / base order、不得恢復 mod 總數。每題重複間隔至少
+     一個完整週期（36 天以上），一般隔天補考不會與每日題撞題。
+   - 2026-12-29 鹿港老街是移位事故當天已出的題，列為歷史 insertion
+     （joinNextCycle:false）：今天維持不變、已完成紀錄不重算；
+     被跳過的迪化街因此排回 2026-12-30，之後接回原順序。
+   - 綠島燈塔 2026-12-28 入庫，2027-01-05 首登每日題。 */
+var DAILY_EPOCH="2026-12-26";
+var DAILY_BASE_ORDER=["chishang","daxi","lukang","dihua","taichung","alishan",
+  "pier2","taitung","presidential","longshan","zhonghua","taipei101","sunmoon",
+  "kaohsiung","taroko","shilin","ximen","chihkan","keelung","buddha","hayashi",
+  "hualien","beitou","sanxia","station","tamsui","roundhouse","anping","hinoki",
+  "bopiliao","hsinchu","jiufen","yuanshan","miyahara","confucian","cijin"];
+var DAILY_INSERTIONS=[
+  {date:"2026-12-29",id:"lukang",joinNextCycle:false},
+  {date:"2027-01-05",id:"ludao",joinNextCycle:true}
+];
+function dailyQuestionId(dateKey,insertions){
+  var epochDays=daysOfKey(DAILY_EPOCH);
+  var offset=daysOfKey(dateKey)-epochDays;
+  if(offset<0){ /* epoch 前沿用原順序往回推，與舊公式一致 */
+    var m=DAILY_BASE_ORDER.length;
+    return DAILY_BASE_ORDER[((offset%m)+m)%m];
+  }
+  var ins=(insertions||DAILY_INSERTIONS).slice().sort(function(a,b){
+    return a.date<b.date?-1:(a.date>b.date?1:0);
+  });
+  var insIdx=0, baseOrder=DAILY_BASE_ORDER.slice(), basePos=0, joined=[];
+  for(var d=0;;d++){
+    var key=keyOfDays(epochDays+d), id;
+    if(insIdx<ins.length && ins[insIdx].date<=key){
+      id=ins[insIdx].id;
+      if(ins[insIdx].joinNextCycle && baseOrder.indexOf(id)<0 && joined.indexOf(id)<0)
+        joined.push(id);
+      insIdx++;
+    }else{
+      id=baseOrder[basePos]; basePos++;
+      if(basePos>=baseOrder.length){
+        baseOrder=baseOrder.concat(joined); joined=[]; basePos=0;
+      }
+    }
+    if(d===offset) return id;
+  }
+}
 /* 計分：地點400 + 年份 round(600*exp(-差/18)) + 線索30/條 − 提示；滿分1090 */
 function scoreCalc(o){
   var loc = o.locationCorrect ? 400 : 0;
@@ -850,7 +899,7 @@ document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener
 function collectedCount(){ return Object.keys(state.collected).filter(function(id){return QBY[id];}).length; }
 function renderHome(){
   refreshDailyPools();
-  var t=todayKey(), dq=Q[dailyIndex(t)], rec=state.daily[t];
+  var t=todayKey(), dq=QBY[dailyQuestionId(t)], rec=state.daily[t];
   var elig=eligibleMakeup(state.makeup,t);
   var canMakeup = elig.length>0 && state.makeupDone.count<MAKEUP_PER_DAY;
   var html="";
