@@ -192,7 +192,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
     <div class="card">
       <div class="hero-scene" id="hero-scene" role="img" aria-label="示意場景：山巒、廟宇與老街的泛黃插圖"><img data-scene="hero" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="示意場景" draggable="false" fetchpriority="high" decoding="async"></div>
       <div class="caption">示意場景・依年代重繪的場景插圖（不是今日題，安心看）</div>
-      <p class="story" style="margin:12px 0 4px">每天一張老場景：按住小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
+      <p class="story" style="margin:12px 0 4px">每天一張老場景：按住小放大鏡找線索，猜<b>地點</b>、猜<b>年份</b>。猜錯或錯過不揭曉，隔天補考；猜得夠準，還能連鎖加賽。</p>
       <p class="small muted" style="margin:4px 0 0">無註冊、只做匿名總數統計，不記個人，紀錄只存在這台裝置。</p>
       <div id="home-festival"></div>
       <div id="home-notices"></div>
@@ -220,7 +220,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
         ① 按住小放大鏡拖鏡片找線索，放開收起（每條 +30，找到才顯示進度）。<br>
         ② 猜地點（400 分）、猜年份（最高 600 分），滿分 1090。<br>
         ③ 提示每天 3 次，只給方向、扣分。<br>
-        ④ 猜錯隔天補考；接近完美解鎖加賽。<br>
+        ④ 猜錯或錯過隔天補考；接近完美解鎖加賽。<br>
         ⑤ 練習不限次數，不給答案。<br>
         ⑥ 🎆🧧🏮 節日當天破每日一題、地點答對，得節日印章（共 25 種，刻年份，收在相簿）。
       </p>
@@ -280,7 +280,7 @@ textarea{width:100%;min-height:96px;font:13px/1.6 monospace;border:1px solid var
   <main id="view-makeup" class="hidden">
     <div class="card">
       <div class="row spread"><h2 style="margin:0">補考清單</h2><button class="ghost" data-back>回首頁</button></div>
-      <p class="small muted">地點猜錯的題目隔天才能補考，每天最多考 3 題、最舊的先考；清單上限 9 題，超過時最舊一題自動揭曉進相簿。補考答對補一半分數，再錯就揭曉結案。</p>
+      <p class="small muted">地點猜錯或錯過的每日題隔天進補考，每天最多考 3 題、最舊的先考；清單上限 9 題，超過時最舊一題自動揭曉進相簿。補考答對補一半分數，再錯就揭曉結案；錯過的節日印章不補。</p>
       <div id="makeup-body"></div>
     </div>
   </main>
@@ -434,6 +434,23 @@ function enqueueMakeup(queue, item){
 }
 function eligibleMakeup(queue, todayKey){
   return queue.filter(function(x){ return x.availableDate<=todayKey; });
+}
+/* 錯過進補考（2026-12-31）：檢查水位 missedCheckedThrough 之前的日子逐日核對，
+   沒玩的每日題排入同一條補考隊伍。新玩家水位直接設到昨天（不回補加入前）；
+   老玩家無水位時從最早活動日起算。水位只進不退，裝置日期往回調不重複加入。 */
+function planMissedSync(watermark, earliestActivity, today, daily){
+  var yesterday=keyOfDays(daysOfKey(today)-1);
+  if(watermark && watermark>=yesterday) return {dates:[], watermark:watermark};
+  var start;
+  if(watermark) start=keyOfDays(daysOfKey(watermark)+1);
+  else if(earliestActivity) start=earliestActivity;
+  else return {dates:[], watermark:yesterday};
+  var dates=[];
+  for(var d=daysOfKey(start); d<=daysOfKey(yesterday); d++){
+    var key=keyOfDays(d);
+    if(!(daily && daily[key])) dates.push(key);
+  }
+  return {dates:dates, watermark:yesterday};
 }
 
 /* ===== 節日印章（25 種；與本機版同一套查表判定） =====
@@ -818,7 +835,7 @@ function sceneSVG(q,lazy){
 var LS_KEY="shiguang-liuhen-guest-v1", LS_ONBOARD="shiguang-liuhen-onboarded-v1", LS_THEME="shiguang-liuhen-theme-v1";
 function defaultState(){return {v:1,collected:{},daily:{},makeup:[],makeupDone:{date:"",count:0},
   hints:{date:"",left:3},totalScore:0,correct:0,perfect:0,streak:0,lastDaily:"",
-  practiceDone:false,formalPlayed:false,notices:[],festivalStamps:[]};}
+  practiceDone:false,formalPlayed:false,notices:[],festivalStamps:[],missedCheckedThrough:""};}
 function sanitize(s){
   var d=defaultState(); if(!s||typeof s!=="object") return d;
   for(var k in d){ if(s[k]!==undefined) d[k]=s[k]; }
@@ -829,6 +846,7 @@ function sanitize(s){
   d.festivalStamps=sanitizeFestivalStamps(d.festivalStamps);
   if(!d.hints||typeof d.hints.left!=="number")d.hints={date:"",left:3};
   if(!d.makeupDone||typeof d.makeupDone.count!=="number")d.makeupDone={date:"",count:0};
+  if(typeof d.missedCheckedThrough!=="string")d.missedCheckedThrough="";
   return d;
 }
 var state;
@@ -858,10 +876,44 @@ function countStat(event){
   }catch(e){}
 }
 
+function earliestActivityDate(){
+  var dates=Object.keys(state.daily||{});
+  Object.keys(state.collected||{}).forEach(function(id){
+    var c=state.collected[id]; if(c&&c.date) dates.push(c.date);
+  });
+  (state.makeup||[]).forEach(function(x){ if(x.addedDate) dates.push(x.addedDate); });
+  (state.festivalStamps||[]).forEach(function(x){ if(x.earnedDate) dates.push(x.earnedDate); });
+  if(state.lastDaily) dates.push(state.lastDaily);
+  dates=dates.filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x);}).sort();
+  return dates.length?dates[0]:"";
+}
+function syncMissedDaily(t){
+  var plan=planMissedSync(state.missedCheckedThrough, earliestActivityDate(), t, state.daily);
+  if(plan.watermark===state.missedCheckedThrough && !plan.dates.length) return false;
+  state.missedCheckedThrough=plan.watermark;
+  var autoRevealed=[];
+  plan.dates.forEach(function(date){
+    var res=enqueueMakeup(state.makeup,{qid:dailyQuestionId(date),addedDate:date,
+      availableDate:keyOfDays(daysOfKey(date)+1),reason:"missed"});
+    state.makeup=res.queue;
+    autoRevealed=autoRevealed.concat(res.autoRevealed);
+  });
+  autoRevealed.forEach(function(item){ collectAlbum(item.qid,0,"自動揭曉"); });
+  if(autoRevealed.length===1){
+    var aq=QBY[autoRevealed[0].qid];
+    state.notices.push("補考清單超過 9 題，最舊一題已自動揭曉進相簿：「"+aq.name+"」（"+aq.year+"）。");
+  }else if(autoRevealed.length>1){
+    state.notices.push("補考清單超過 9 題，最舊 "+autoRevealed.length+" 題已自動揭曉進相簿。");
+  }
+  if(plan.dates.length && state.lastDaily && state.lastDaily<keyOfDays(daysOfKey(t)-1))
+    state.streak=0; /* 錯過照常中斷連續天數 */
+  return true;
+}
 function refreshDailyPools(){
   var t=todayKey(), changed=false;
   if(state.hints.date!==t){ state.hints={date:t,left:3}; changed=true; }
   if(state.makeupDone.date!==t){ state.makeupDone={date:t,count:0}; changed=true; }
+  if(syncMissedDaily(t)) changed=true;
   if(changed) save();
 }
 function $(id){return document.getElementById(id);}
@@ -1205,7 +1257,7 @@ $("btn-submit").addEventListener("click",function(){
         if(sc.perfect) state.perfect++;
       }else{
         pending=true;
-        var res=enqueueMakeup(state.makeup,{qid:q.id,addedDate:t,availableDate:keyOfDays(daysOfKey(t)+1)});
+        var res=enqueueMakeup(state.makeup,{qid:q.id,addedDate:t,availableDate:keyOfDays(daysOfKey(t)+1),reason:"wrong"});
         state.makeup=res.queue;
         res.autoRevealed.forEach(function(item){
           var aq=QBY[item.qid];
@@ -1419,14 +1471,14 @@ function renderMakeup(){
   var t=todayKey(), elig=eligibleMakeup(state.makeup,t);
   var leftToday=MAKEUP_PER_DAY-state.makeupDone.count;
   if(!state.makeup.length){
-    $("makeup-body").innerHTML='<p class="story">目前沒有待補考的題目。正式題地點猜對，就不用回來這裡。</p>';
+    $("makeup-body").innerHTML='<p class="story">目前沒有待補考的題目。正式題地點猜對、每天都玩，就不用回來這裡。</p>';
     return;
   }
   $("makeup-body").innerHTML='<p class="small">今日已考 '+state.makeupDone.count+" / "+MAKEUP_PER_DAY+" 題，還可考 "+Math.max(0,leftToday)+" 題。</p>"
     +state.makeup.map(function(item,i){
       var ready=item.availableDate<=t;
       return '<div class="clue" style="margin:8px 0"><span class="tag">第 '+(i+1)+' 題</span>'
-        +"地標未揭曉・"+item.addedDate+" 猜錯排入・"+(ready?"今天可考":"明日（"+item.availableDate+"）可考")+"</div>";
+        +"地標未揭曉・"+item.addedDate+(item.reason==="missed"?" 錯過的每日題":" 猜錯排入")+"・"+(ready?"今天可考":"明日（"+item.availableDate+"）可考")+"</div>";
     }).join("")
     +(elig.length&&leftToday>0
       ? '<button class="primary big" id="btn-start-makeup" style="margin-top:12px">開始補考（最舊先考）</button>'
@@ -1488,7 +1540,7 @@ function bindReset(){
 var ONBOARD=[
  ["第一步・找線索","按住小放大鏡拖鏡片找發亮熱點，收集線索 +30。"],
  ["第二步・猜地點與年份","猜地點 400 分、猜年份最高 600 分，滿分 1090。提示每天 3 次。"],
- ["第三步・補考與加賽","猜錯隔天補考，接近完美加賽。練習不限次數、不給答案。"]
+ ["第三步・補考與加賽","猜錯或錯過隔天補考，接近完美加賽。練習不限次數、不給答案。"]
 ];
 function showOnboard(){
   var step=0;
